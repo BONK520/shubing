@@ -133,6 +133,7 @@ export const NEST_GIFTS = [
   { id: 'egg-honey-145', level: 145, chapter: '蜂蜜森林', furn: 'egm_hivelamp', name: '蜂巢燈' },   // 第三批（2026-11-29）
   { id: 'egg-bread-190', level: 190, chapter: '麵包店', furn: 'egm_breadoven', name: '麵包窯' },     // 第四批（2026-11-29）
   { id: 'egg-library-185', level: 185, chapter: '圖書館', furn: 'egm_readchair', name: '閱讀椅' },   // 第五批（2026-11-29）
+  { id: 'egg-art-195', level: 195, chapter: '美術教室', furn: 'egm_easel', name: '畫架' },            // 第六批（2026-11-29）
 ];
 export const nestGiftOf = levelId => (COLLAB_PREVIEW && NEST_GIFTS.find(g => g.level === Number(levelId))) || null;
 export const DEFAULT_LOOK = { outfit: 'outfit.none', hat: 'hat.none', fx: 'fx.default', frame: 'frame.jelly', theme: 'theme.macaron', ring: 'ring.pink' };
