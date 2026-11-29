@@ -7439,7 +7439,7 @@ export const LEVELS = [
 // ---------- 第 47 章 薯餅的小窩（231–235）：小窩聯名（Claude B 草稿，2026-11-28）----------
 // 跟薯餅小窩（CharronYap/shubing-nest）聯名：三寶走過薯餅王國，後面是薯餅的家「薯餅的小窩」。盤面是小窩的房子和家具。
 // 照「以後再加關卡」的規矩：沒有新機關，學過的機關換搭配；每關不同目標，第五關是王關（兩個目標）。
-// 還沒核准上線，所以只有網址加 ?collab=1 才接在第 230 關後面（模擬：tests/tune_levels.py --collab、run_tests.py --sim --collab）。
+// 2026-11-29 上線（使用者：蛋蛋島這邊的聯名內容現在就一起上），接在第 230 關後面。tune_levels.py / run_tests.py 的 --collab 現在不用加也一樣。
 const NESTHOUSE = [   // 小窩的房子（第 231 關）：屋頂、牆、門口
   '...#...',
   '..###..',
@@ -7599,8 +7599,7 @@ const NEST_LEVELS = [
     hint: '王關！娃娃機裡有驚喜蛋，也把龍龍夾出來',
   },
 ];
-export const NEST_CHAPTER_PREVIEW = (() => { try { return /[?&]collab=1(&|$)/.test(location.search); } catch (e) { return false; } })();
-if (NEST_CHAPTER_PREVIEW) LEVELS.push(...NEST_LEVELS);
+LEVELS.push(...NEST_LEVELS);
 
 // ---------- 規則（js/main.js 和 tests/sim.bots.js 都用這幾個，模擬才會跟真的玩法一模一樣）----------
 // Candy Crush 的過關和星星：

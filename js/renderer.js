@@ -19,10 +19,10 @@
 //   R.resume()  恢復迴圈並立刻重畫一次（期間尺寸若有變也會重新排版）。兩者都可以重複呼叫。
 //   R.paused    目前是否暫停（唯讀）。
 
-import { SLOGANS, cascadeSlogan } from './slogans.js?v=20261129b';
-import { TOY_FACE, ACCESSORY_PLACE, accTune, ACCESSORY_SVG, svgUrl } from './cosmetics.js?v=20261129b';
+import { SLOGANS, cascadeSlogan } from './slogans.js?v=20261129c';
+import { TOY_FACE, ACCESSORY_PLACE, accTune, ACCESSORY_SVG, svgUrl } from './cosmetics.js?v=20261129c';
 import { paintCage, paintFrost, paintChoco, paintSwirl, paintAlarm, paintShell, paintPot, paintWrap, paintExitArrow, PORTAL_COLORS, CRUMBS,
-  paintTicket, paintGate, paintBalloon, paintJar, paintSurprise, paintLantern, paintOven, LANTERN_COLORS } from './blockers.js?v=20261129b';
+  paintTicket, paintGate, paintBalloon, paintJar, paintSurprise, paintLantern, paintOven, LANTERN_COLORS } from './blockers.js?v=20261129c';
 
 // 數字用胖數字 PlushNum（只有數字和符號，style.css 的 unicode-range），其他字是源泉圓體
 const FONT = '"PlushNum", "GenSenRounded", "Baloo 2", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif';
@@ -201,7 +201,7 @@ Object.assign(BOARD_THEMES, {
   moon: darkTheme({ glassA: [60, 68, 140], glassB: [40, 46, 106], glow: [200, 190, 255], ring: ['#c8cdf2', '#8f97d8', '#6670bf'], side: ['#4a5596', '#3b4486', '#2f3370'], shadow: [10, 10, 50], sky: 'stars', deco: 'goldstars', jelly: 'blue' }),
   castle: lightTheme({ cellA: '#f5f0ff', cellB: '#fff4e6', ring: ['#ffffff', '#e8e0fa', '#c8b8ef'], side: ['#a898dc', '#8f7fc8', '#7262ae'], shadow: [80, 60, 140], deco: 'clouds' }),
   // 薯餅王國（工作單40）：跟第44站地圖一樣的奶油黃，金色小星星
-  // 小窩聯名（Claude B 草稿，衣櫃只在 ?collab=1 出現）：小窩臥室的粉紅條紋牆和木頭地板，粉紅小愛心
+  // 小窩聯名（Claude B，2026-11-29 上線）：小窩臥室的粉紅條紋牆和木頭地板，粉紅小愛心
   nest: lightTheme({ cellA: '#fff7ee', cellB: '#ffe6ef', ring: ['#fff1dc', '#f6c38f', '#d99a5e'], side: ['#b9773f', '#9a6431', '#7a4a22'], shadow: [120, 70, 40], deco: 'hearts' }),
   kingdom: lightTheme({ cellA: '#fffaf0', cellB: '#fff0cc', ring: ['#fff6dc', '#ffe2a0', '#f0c46a'], side: ['#dca24a', '#c48a36', '#a06c26'], shadow: [140, 90, 40], deco: 'goldstars' }),
 });
