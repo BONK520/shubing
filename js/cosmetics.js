@@ -149,6 +149,11 @@ export const NEST_GIFTS = [
   { id: 'egg-treasure-85',    level: 85, chapter: '海底',     furn: 'egm_treasure',    name: '海底站寶箱' },
   { id: 'egg-ufolamp-90',     level: 90, chapter: '宇宙',     furn: 'egm_ufolamp',     name: '宇宙站幽浮燈' },
   { id: 'egg-towerrack-95',   level: 95, chapter: '城市',     furn: 'egm_towerrack',   name: '城市站高塔杯架' },
+  // 第六批（2026-12-04，小窩叫「聯名第五批」，NEST_V 1203-38，js/eggdata.js 的 EGM_B5_FURN）：第 96～115 關
+  { id: 'egg-fireworklamp-100', level: 100, chapter: '終極冒險', furn: 'egm_fireworklamp', name: '終極冒險站煙火燈' },
+  { id: 'egg-windupbunny-105',  level: 105, chapter: '玩具工廠', furn: 'egm_windupbunny',  name: '玩具工廠站發條兔' },
+  { id: 'egg-timeclock-110',    level: 110, chapter: '鐘錶店',   furn: 'egm_timeclock',    name: '鐘錶店站時光機座鐘' },
+  { id: 'egg-gemcart-115',      level: 115, chapter: '糖果礦坑', furn: 'egm_gemcart',      name: '糖果礦坑站寶石礦車' },
   // 第三批（2026-12-04 使用者：「蛋蛋島那邊的 NEST_GIFTS 也幫我改」；小窩 NEST_V 1203-29 已上線，js/eggfar.js）：Claude B 畫的七章章末關
   { id: 'egg-honey-145',      level: 145, chapter: '蜂蜜森林', furn: 'egm_hivelamp',  name: '蜂巢燈' },
   { id: 'egg-aqua-170',       level: 170, chapter: '水族館',   furn: 'egm_jellylamp', name: '水母燈' },
