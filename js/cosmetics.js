@@ -114,9 +114,8 @@ export const ITEMS = [
 // ---------- 小窩聯名（Claude B，2026-11-28，草稿・待審）----------
 // 跟薯餅小窩（CharronYap/shubing-nest）聯名的第一批外觀，用蛋蛋島自己的畫法畫小窩：木頭地板、粉紅條紋牆、小房子。
 // 2026-11-29 跟第 47 章、品牌標語一起上線（使用者：蛋蛋島這邊現在就一起上）。
-// COLLAB_PREVIEW（網址 ?collab=1）現在只管「過關送小窩家具」的提示：小窩那邊能領之前不給一般玩家看到。
-// 注意：字型子集（assets/fonts）沒有「窩、聯」，上線前要在有原始字型的電腦跑一次 python tools/font_subset.py。
-export const COLLAB_PREVIEW = (() => { try { return new URLSearchParams(location.search).get('collab') === '1'; } catch (e) { return false; } })();
+// 2026-12-03 過關送小窩家具的提示也打開了，?collab=1 已經沒有作用。
+// 注意：畫面上多了新的字就要在有原始字型的電腦跑一次 python tools/font_subset.py。
 export const COLLAB_ITEMS = [
   // 解鎖方式（使用者 2026-11-29 同意 B 的建議）：主題走到第 231 關（第 47 章「薯餅的小窩」）就送、外圈第 235 關過關送、特效 4 枚幣
   { id: 'theme.nest', cat: 'theme', name: '薯餅的小窩', unlock: { station: 231 } },
@@ -125,13 +124,17 @@ export const COLLAB_ITEMS = [
 ];
 ITEMS.push(...COLLAB_ITEMS);
 // 過關送小窩家具（使用者 2026-11-28 決定「家具用過關送」）：蛋蛋島那一章的章末關卡過關（有星星）→ 薯餅小窩收到那件家具。
-// 小窩那邊在連上蛋蛋島帳號後讀 saves/{uid}.stars 判斷、自己發家具（Claude A 接，collab/nest/collab-grant.js 草稿）；這邊只負責告訴玩家。
-// 小窩還沒接好之前，提示一樣只在 ?collab=1 出現（main.js openStartCard / showWin）。level 是關卡 id（= 第幾關）。
+// 小窩那邊在連上蛋蛋島帳號後讀 saves/{uid}.stars 判斷、自己發家具（小窩 js/eggdata.js 的 EGM_GIFTS、js/account.js eggGiftCheck）；這邊只負責告訴玩家。
+// 2026-12-03 使用者：「從最開始的關卡開始做 不要做那麼後面的」→ 改成最前面四章的章末關（小窩 NEST_V 1203-22 已接好），
+// 原本第 175、210 關那兩筆拿掉；提示不再藏在 ?collab=1（main.js openStartCard / showWin）。
+// 這張表要跟小窩那邊一字不差：id = 'egg-' + 家具 id 去掉 egm_ + '-' + 關卡，level 是關卡 id（= 第幾關）。tests/nest_gifts.test.mjs 會對照。
 export const NEST_GIFTS = [
-  { id: 'egg-dino-175', level: 175, chapter: '恐龍谷', furn: 'egm_dinoshelf', name: '恐龍谷展示架' },
-  { id: 'egg-moon-210', level: 210, chapter: '月亮島', furn: 'egm_moonlamp', name: '月亮島夜燈' },
+  { id: 'egg-docksign-15',    level: 15, chapter: '蛋蛋碼頭', furn: 'egm_docksign',    name: '蛋蛋碼頭路標' },
+  { id: 'egg-doghouse-20',    level: 20, chapter: '毛毛村',   furn: 'egm_doghouse',    name: '毛毛村狗屋' },
+  { id: 'egg-chocotree-25',   level: 25, chapter: '果樹林',   furn: 'egm_chocotree',   name: '巧克力果樹' },
+  { id: 'egg-castletower-30', level: 30, chapter: '薯餅城堡', furn: 'egm_castletower', name: '薯餅城堡塔樓櫃' },
 ];
-export const nestGiftOf = levelId => (COLLAB_PREVIEW && NEST_GIFTS.find(g => g.level === Number(levelId))) || null;
+export const nestGiftOf = levelId => NEST_GIFTS.find(g => g.level === Number(levelId)) || null;
 export const DEFAULT_LOOK = { outfit: 'outfit.none', hat: 'hat.none', fx: 'fx.default', frame: 'frame.jelly', theme: 'theme.macaron', ring: 'ring.pink' };
 export const itemById = id => ITEMS.find(it => it.id === id) || null;
 
