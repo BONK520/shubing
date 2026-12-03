@@ -133,6 +133,12 @@ export const NEST_GIFTS = [
   { id: 'egg-doghouse-20',    level: 20, chapter: '毛毛村',   furn: 'egm_doghouse',    name: '毛毛村狗屋' },
   { id: 'egg-chocotree-25',   level: 25, chapter: '果樹林',   furn: 'egm_chocotree',   name: '巧克力果樹' },
   { id: 'egg-castletower-30', level: 30, chapter: '薯餅城堡', furn: 'egm_castletower', name: '薯餅城堡塔樓櫃' },
+  // 第二批（2026-12-04，小窩 NEST_V 1203-30 已接好）：第 31～50 關四章的章末關
+  { id: 'egg-lighthouse-35',  level: 35, chapter: '海邊',     furn: 'egm_lighthouse',  name: '海邊站燈塔' },
+  { id: 'egg-chocobox-40',    level: 40, chapter: '甜點',     furn: 'egm_chocobox',    name: '甜點站巧克力櫃' },
+  { id: 'egg-birdhouse-45',   level: 45, chapter: '天空',     furn: 'egm_birdhouse',   name: '天空站氣球鳥屋' },
+  { id: 'egg-tuliplamp-50',   level: 50, chapter: '花園',     furn: 'egm_tuliplamp',   name: '花園站鬱金香燈' },
+  // 小窩 js/eggfar.js 另外有 B 的七批（第 145～210 關），使用者還沒決定要不要留，這邊先不放提示
 ];
 export const nestGiftOf = levelId => NEST_GIFTS.find(g => g.level === Number(levelId)) || null;
 export const DEFAULT_LOOK = { outfit: 'outfit.none', hat: 'hat.none', fx: 'fx.default', frame: 'frame.jelly', theme: 'theme.macaron', ring: 'ring.pink' };
