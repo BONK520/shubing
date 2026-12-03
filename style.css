@@ -1,6 +1,6 @@
 /* 源泉圓體（SIL OFL 1.1，只留遊戲用到的字；tools/font_subset.py 產生） */
-@font-face { font-family: "GenSenRounded"; src: url("assets/fonts/gensen-rounded-bold.woff2?v=20261204d") format("woff2"); font-weight: 400 800; font-display: swap; }
-@font-face { font-family: "GenSenRounded"; src: url("assets/fonts/gensen-rounded-heavy.woff2?v=20261204d") format("woff2"); font-weight: 801 1000; font-display: swap; }
+@font-face { font-family: "GenSenRounded"; src: url("assets/fonts/gensen-rounded-bold.woff2?v=20261204e") format("woff2"); font-weight: 400 800; font-display: swap; }
+@font-face { font-family: "GenSenRounded"; src: url("assets/fonts/gensen-rounded-heavy.woff2?v=20261204e") format("woff2"); font-weight: 801 1000; font-display: swap; }
 /* 胖數字：源泉圓體 Heavy 的數字再膨脹一圈（筆畫約粗 22%、轉角更圓，tools/fat_digits.py 產生），只有數字和符號；中文字照用源泉圓體 */
 @font-face { font-family: "PlushNum"; src: url("assets/fonts/plush-num.woff2") format("woff2"); font-weight: 400 1000; font-display: swap; unicode-range: U+0025, U+002B-002F, U+0030-0039, U+00D7; }
 /* 毛絨消消樂 — 介面樣式（糖果風、手機直式優先） */
@@ -900,6 +900,8 @@ svg.on .hi { opacity: .9; }
 }
 .moves-line { font-weight: 800; font-size: 17px; color: var(--ink-soft); }
 .moves-line b { font-size: 28px; color: #fff; margin: 0 4px; }
+#ms-collab { text-align: center; }
+.moves-line .nest-gift-name { white-space: nowrap; }
 .hint-bubble {
   width: 100%; display: flex; align-items: center; gap: 10px;
 }
@@ -1140,6 +1142,9 @@ svg.on .hi { opacity: .9; }
   .start-card .card-stars { grid-area: stars; margin-top: -8px; }
   .start-card .goal-box { grid-area: goal; align-self: stretch; justify-content: center; }
   .start-card .moves-line { grid-area: moves; }
+  /* 有送小窩家具的關：提示自己一行，不跟步數疊在一起；沒有的關版面照舊 */
+  .modal .card.start-card.has-gift { grid-template-areas: "stars moves" "goal collab" "goal hint" "goal play"; grid-template-rows: auto auto 1fr auto; }
+  .start-card #ms-collab { grid-area: collab; }
   .start-card .hint-bubble { grid-area: hint; }
   .start-card #ms-play { grid-area: play; }
   .goal-big { gap: 12px; flex-wrap: nowrap; }

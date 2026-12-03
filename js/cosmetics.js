@@ -154,6 +154,12 @@ export const NEST_GIFTS = [
   { id: 'egg-windupbunny-105',  level: 105, chapter: '玩具工廠', furn: 'egm_windupbunny',  name: '玩具工廠站發條兔' },
   { id: 'egg-timeclock-110',    level: 110, chapter: '鐘錶店',   furn: 'egm_timeclock',    name: '鐘錶店站時光機座鐘' },
   { id: 'egg-gemcart-115',      level: 115, chapter: '糖果礦坑', furn: 'egm_gemcart',      name: '糖果礦坑站寶石礦車' },
+  // 第七批（2026-12-04，小窩叫「聯名第六批」，NEST_V 1203-40，js/eggdata.js 的 EGM_B6_FURN）：第 116～140 關
+  { id: 'egg-meltpot-120',       level: 120, chapter: '巧克力工坊', furn: 'egm_meltpot',       name: '巧克力工坊融化鍋' },
+  { id: 'egg-gifttower-125',     level: 125, chapter: '禮物包裝室', furn: 'egm_gifttower',     name: '禮物包裝室禮物塔' },
+  { id: 'egg-starchimney-130',   level: 130, chapter: '夢幻工廠',   furn: 'egm_starchimney',   name: '夢幻工廠站星星煙囪燈' },
+  { id: 'egg-signallamp-135',    level: 135, chapter: '星光車站',   furn: 'egm_signallamp',    name: '星光車站號誌燈' },
+  { id: 'egg-basketplanter-140', level: 140, chapter: '熱氣球草原', furn: 'egm_basketplanter', name: '熱氣球草原吊籃花台' },
   // 第三批（2026-12-04 使用者：「蛋蛋島那邊的 NEST_GIFTS 也幫我改」；小窩 NEST_V 1203-29 已上線，js/eggfar.js）：Claude B 畫的七章章末關
   { id: 'egg-honey-145',      level: 145, chapter: '蜂蜜森林', furn: 'egm_hivelamp',  name: '蜂巢燈' },
   { id: 'egg-aqua-170',       level: 170, chapter: '水族館',   furn: 'egm_jellylamp', name: '水母燈' },

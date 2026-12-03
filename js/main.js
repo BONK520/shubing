@@ -1,14 +1,14 @@
 // 薯餅蛋蛋島 — 主程式：畫面流程、HUD、輸入、存檔、音效對應（SPEC §7）
-import { PIECES, TRIO, spritePath, spinPath } from './pieces.js?v=20261204d';
-import { SLOGANS } from './slogans.js?v=20261204d';
-import { createCloset, CATEGORIES, ITEMS, CHESTS, iconSvg, svgUrl, totalStars, setLevels, outfitSvg, outfitSkipped, ringData, ringDecoSvg, ACCESSORY_SVG, ACCESSORY_PLACE, TOY_FACE, accTune, AVATAR_BGS, avatarBg, cleanLook, nestGiftOf } from './cosmetics.js?v=20261204d';
-import { blockerCanvas } from './blockers.js?v=20261204d';
-import { mapArtHTML, mapSignsHTML, mapStations, stationAt, stationOfLevel, levelStops, levelSceneSVG } from './mapart.js?v=20261204d';
-import { getOpAlways, setOpAlways, star4 } from './opening.js?v=20261204d';
-import { DEMO, demoEngine, demoSegs } from './demos.js?v=20261204d';
-import { STORY } from './story.js?v=20261204d';
+import { PIECES, TRIO, spritePath, spinPath } from './pieces.js?v=20261204e';
+import { SLOGANS } from './slogans.js?v=20261204e';
+import { createCloset, CATEGORIES, ITEMS, CHESTS, iconSvg, svgUrl, totalStars, setLevels, outfitSvg, outfitSkipped, ringData, ringDecoSvg, ACCESSORY_SVG, ACCESSORY_PLACE, TOY_FACE, accTune, AVATAR_BGS, avatarBg, cleanLook, nestGiftOf } from './cosmetics.js?v=20261204e';
+import { blockerCanvas } from './blockers.js?v=20261204e';
+import { mapArtHTML, mapSignsHTML, mapStations, stationAt, stationOfLevel, levelStops, levelSceneSVG } from './mapart.js?v=20261204e';
+import { getOpAlways, setOpAlways, star4 } from './opening.js?v=20261204e';
+import { DEMO, demoEngine, demoSegs } from './demos.js?v=20261204e';
+import { STORY } from './story.js?v=20261204e';
 // 模組的版本參數：上面和 renderer.js 裡的 import 字串要跟這個一樣（同一個檔案用不同網址會被載成兩份）
-const MOD_V = '?v=20261204d';
+const MOD_V = '?v=20261204e';
 
 window.__plushBooted = true;
 
@@ -2424,11 +2424,13 @@ function openStartCard(i) {
   const hint = lvl.hint || '';
   $('#ms-hint-box').hidden = !hint;
   $('#ms-hint').textContent = softWrap(hint);
-  // 小窩聯名：章末這關過關送薯餅小窩家具（第 15～115 關（雪地不送）、B 的七章 145～210 關的章末關，cosmetics.js NEST_GIFTS；2026-12-03 起一般玩家也看得到）
+  // 小窩聯名：章末這關過關送薯餅小窩家具（第 15～140 關（雪地不送）、B 的七章 145～210 關的章末關，cosmetics.js NEST_GIFTS；2026-12-03 起一般玩家也看得到）
   const gift = nestGiftOf(lvl.id);
   let gl = $('#ms-collab');
   if (gift && !gl) { gl = el('div', 'moves-line'); gl.id = 'ms-collab'; $('#ms-hint-box').before(gl); }
-  if (gl) { gl.hidden = !gift; gl.textContent = gift ? `過關送薯餅小窩「${gift.name}」` : ''; }
+  // 家具名字整個包成不拆行的一段：太長（第 130 關）時整個名字換到第二行，不會只剩一個字掉下去
+  if (gl) { gl.hidden = !gift; gl.textContent = gift ? '過關送薯餅小窩' : ''; if (gift) { const nm = el('span', 'nest-gift-name'); nm.textContent = `「${gift.name}」`; gl.appendChild(nm); } }
+  $('#m-start .start-card').classList.toggle('has-gift', !!gift);
   const av = $('#ms-avatar');
   av.innerHTML = '';
   av.appendChild(toyEl(TITLE_TOYS[i % TITLE_TOYS.length], 24));
