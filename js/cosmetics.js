@@ -139,6 +139,16 @@ export const NEST_GIFTS = [
   { id: 'egg-chocobox-40',    level: 40, chapter: '甜點',     furn: 'egm_chocobox',    name: '甜點站巧克力櫃' },
   { id: 'egg-birdhouse-45',   level: 45, chapter: '天空',     furn: 'egm_birdhouse',   name: '天空站氣球鳥屋' },
   { id: 'egg-tuliplamp-50',   level: 50, chapter: '花園',     furn: 'egm_tuliplamp',   name: '花園站鬱金香燈' },
+  // 第四批（2026-12-04，小窩 NEST_V 1203-31 已接好，js/eggdata.js 的 EGM_B3_FURN）：第 51～75 關，雪地 61～65 不送
+  { id: 'egg-dollhouse-55',   level: 55, chapter: '玩具屋',   furn: 'egm_dollhouse',   name: '玩具屋站娃娃屋櫃' },
+  { id: 'egg-trophy-60',      level: 60, chapter: '大冒險',   furn: 'egm_trophy',      name: '大冒險站獎盃架' },
+  { id: 'egg-coaster-70',     level: 70, chapter: '遊樂園',   furn: 'egm_coaster',     name: '遊樂園站雲霄飛車架' },
+  { id: 'egg-owllamp-75',     level: 75, chapter: '森林',     furn: 'egm_owllamp',     name: '森林站貓頭鷹燈' },
+  // 第五批（2026-12-04，小窩 NEST_V 1203-33，js/eggdata.js 的 EGM_B4_FURN）：第 76～95 關
+  { id: 'egg-miclamp-80',     level: 80, chapter: '音樂會',   furn: 'egm_miclamp',     name: '音樂會站麥克風燈' },
+  { id: 'egg-treasure-85',    level: 85, chapter: '海底',     furn: 'egm_treasure',    name: '海底站寶箱' },
+  { id: 'egg-ufolamp-90',     level: 90, chapter: '宇宙',     furn: 'egm_ufolamp',     name: '宇宙站幽浮燈' },
+  { id: 'egg-towerrack-95',   level: 95, chapter: '城市',     furn: 'egm_towerrack',   name: '城市站高塔杯架' },
   // 第三批（2026-12-04 使用者：「蛋蛋島那邊的 NEST_GIFTS 也幫我改」；小窩 NEST_V 1203-29 已上線，js/eggfar.js）：Claude B 畫的七章章末關
   { id: 'egg-honey-145',      level: 145, chapter: '蜂蜜森林', furn: 'egm_hivelamp',  name: '蜂巢燈' },
   { id: 'egg-aqua-170',       level: 170, chapter: '水族館',   furn: 'egm_jellylamp', name: '水母燈' },

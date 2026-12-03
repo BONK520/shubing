@@ -38,7 +38,7 @@ let n = 0; const t = (name, f) => { f(); n++; console.log('ok', name); };
 const ids = l => l.map(x => x.id).join(',');
 const row = x => `${x.id}|${x.level}|${x.chapter}|${x.furn}|${x.name}`;
 
-t('蛋蛋島的表是三批共十五筆', () => assert.equal(NEST_GIFTS.map(row).join('\n'), [
+t('蛋蛋島的表是五批共二十三筆', () => assert.equal(NEST_GIFTS.map(row).join('\n'), [
   'egg-docksign-15|15|蛋蛋碼頭|egm_docksign|蛋蛋碼頭路標',
   'egg-doghouse-20|20|毛毛村|egm_doghouse|毛毛村狗屋',
   'egg-chocotree-25|25|果樹林|egm_chocotree|巧克力果樹',
@@ -47,6 +47,14 @@ t('蛋蛋島的表是三批共十五筆', () => assert.equal(NEST_GIFTS.map(row)
   'egg-chocobox-40|40|甜點|egm_chocobox|甜點站巧克力櫃',
   'egg-birdhouse-45|45|天空|egm_birdhouse|天空站氣球鳥屋',
   'egg-tuliplamp-50|50|花園|egm_tuliplamp|花園站鬱金香燈',
+  'egg-dollhouse-55|55|玩具屋|egm_dollhouse|玩具屋站娃娃屋櫃',
+  'egg-trophy-60|60|大冒險|egm_trophy|大冒險站獎盃架',
+  'egg-coaster-70|70|遊樂園|egm_coaster|遊樂園站雲霄飛車架',
+  'egg-owllamp-75|75|森林|egm_owllamp|森林站貓頭鷹燈',
+  'egg-miclamp-80|80|音樂會|egm_miclamp|音樂會站麥克風燈',
+  'egg-treasure-85|85|海底|egm_treasure|海底站寶箱',
+  'egg-ufolamp-90|90|宇宙|egm_ufolamp|宇宙站幽浮燈',
+  'egg-towerrack-95|95|城市|egm_towerrack|城市站高塔杯架',
   'egg-honey-145|145|蜂蜜森林|egm_hivelamp|蜂巢燈',
   'egg-aqua-170|170|水族館|egm_jellylamp|水母燈',
   'egg-dino-175|175|恐龍谷|egm_dinoshelf|恐龍谷展示架',
@@ -65,9 +73,9 @@ t('每一筆都是那一章的最後一關，章名跟地圖一樣', () => NEST_
   assert.ok(c, '找不到第 ' + g.level + ' 關的章');
   assert.equal(c.to, g.level); assert.equal(c.name, g.chapter);
 }));
-t('開始卡只有第 15～50 關每章最後一關、B 的七章章末關有提示', () => {
+t('開始卡只有第 15～95 關每章最後一關（雪地不送）、B 的七章章末關有提示', () => {
   const on = []; for (let i = 1; i <= 400; i++) if (nestGiftOf(i)) on.push(i);
-  assert.equal(on.join(), '15,20,25,30,35,40,45,50,145,170,175,185,190,195,210');
+  assert.equal(on.join(), '15,20,25,30,35,40,45,50,55,60,70,75,80,85,90,95,145,170,175,185,190,195,210');
   assert.equal(nestGiftOf('20').name, '毛毛村狗屋');   // 關卡 id 是字串也對得到
 });
 // B 的七批（145～210 關）：小窩 NEST_V 1203-29 上線；2026-12-04 使用者：「蛋蛋島那邊的 NEST_GIFTS 也幫我改」，提示也打開。
@@ -85,7 +93,8 @@ t('第 30 關有星星送塔樓櫃（Firestore 的字串 key）', () => assert.e
 t('0 星不算過關', () => assert.equal(nest().egmGiftPending({ 15: 0, 20: 0 }).length, 0));
 t('壞資料不會壞', () => { const x = nest(); assert.equal(x.egmGiftPending(null).length, 0); assert.equal(x.egmGiftPending({ 25: 'x' }).length, 0); });
 t('八章都過送八件', () => assert.equal(nest().egmGiftPending({ 15: 3, 20: 3, 25: 1, 30: 2, 35: 3, 40: 1, 45: 2, 50: 3 }).length, 8));
-t('十五章都過送十五件', () => assert.equal(nest().egmGiftPending(Object.fromEntries(NEST_GIFTS.map(g => [g.level, 1]))).length, 15));
+t('二十三章都過送二十三件', () => assert.equal(nest().egmGiftPending(Object.fromEntries(NEST_GIFTS.map(g => [g.level, 1]))).length, 23));
+t('雪地（第 65 關）不送', () => { assert.equal(nestGiftOf(65), null); assert.equal(nest().egmGiftPending({ 65: 3 }).length, 0); });
 t('重複領不會多送（同一台再跑一次）', () => {
   const x = nest(), stars = { 15: 3, 20: 1 };
   const a = x.egmGiftGrant(x.egmGiftPending(stars), 111);
@@ -100,7 +109,7 @@ t('領過一件，後來的過關只送新的', () => {
   x.egmGiftGrant(x.egmGiftPending({ 15: 3 }), 1);
   assert.equal(ids(x.egmGiftPending({ 15: 3, 20: 3 })), 'egg-doghouse-20');
 });
-t('前兩批領完、第三批還沒過：還要再讀；十五件都領完就不用再讀', () => {
+t('前兩批領完、後面還沒過：還要再讀；二十三件都領完就不用再讀', () => {
   const x = nest(), all = Object.fromEntries(NEST_GIFTS.map(g => [g.level, 3])); assert.equal(x.egmGiftLeft(), true);
   x.egmGiftGrant(x.egmGiftPending({ 15: 3, 20: 3, 25: 3, 30: 3 }));
   assert.equal(x.egmGiftLeft(), true);
