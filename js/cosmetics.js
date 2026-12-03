@@ -128,6 +128,7 @@ ITEMS.push(...COLLAB_ITEMS);
 // 2026-12-03 使用者：「從最開始的關卡開始做 不要做那麼後面的」→ 改成最前面四章的章末關（小窩 NEST_V 1203-22 已接好），
 // 原本第 175、210 關那兩筆拿掉；提示不再藏在 ?collab=1（main.js openStartCard / showWin）。
 // 這張表要跟小窩那邊一字不差：id = 'egg-' + 家具 id 去掉 egm_ + '-' + 關卡，level 是關卡 id（= 第幾關）。tests/nest_gifts.test.mjs 會對照。
+// （第三批是 Claude B 畫的，id 照 B 的寫法 'egg-' + 主題 + '-' + 關卡，小窩已經用這個 id 記領過的，不能改。）
 export const NEST_GIFTS = [
   { id: 'egg-docksign-15',    level: 15, chapter: '蛋蛋碼頭', furn: 'egm_docksign',    name: '蛋蛋碼頭路標' },
   { id: 'egg-doghouse-20',    level: 20, chapter: '毛毛村',   furn: 'egm_doghouse',    name: '毛毛村狗屋' },
@@ -138,7 +139,14 @@ export const NEST_GIFTS = [
   { id: 'egg-chocobox-40',    level: 40, chapter: '甜點',     furn: 'egm_chocobox',    name: '甜點站巧克力櫃' },
   { id: 'egg-birdhouse-45',   level: 45, chapter: '天空',     furn: 'egm_birdhouse',   name: '天空站氣球鳥屋' },
   { id: 'egg-tuliplamp-50',   level: 50, chapter: '花園',     furn: 'egm_tuliplamp',   name: '花園站鬱金香燈' },
-  // 小窩 js/eggfar.js 另外有 B 的七批（第 145～210 關），使用者還沒決定要不要留，這邊先不放提示
+  // 第三批（2026-12-04 使用者：「蛋蛋島那邊的 NEST_GIFTS 也幫我改」；小窩 NEST_V 1203-29 已上線，js/eggfar.js）：Claude B 畫的七章章末關
+  { id: 'egg-honey-145',      level: 145, chapter: '蜂蜜森林', furn: 'egm_hivelamp',  name: '蜂巢燈' },
+  { id: 'egg-aqua-170',       level: 170, chapter: '水族館',   furn: 'egm_jellylamp', name: '水母燈' },
+  { id: 'egg-dino-175',       level: 175, chapter: '恐龍谷',   furn: 'egm_dinoshelf', name: '恐龍谷展示架' },
+  { id: 'egg-library-185',    level: 185, chapter: '圖書館',   furn: 'egm_readchair', name: '閱讀椅' },
+  { id: 'egg-bread-190',      level: 190, chapter: '麵包店',   furn: 'egm_breadoven', name: '麵包窯' },
+  { id: 'egg-art-195',        level: 195, chapter: '美術教室', furn: 'egm_easel',     name: '畫架' },
+  { id: 'egg-moon-210',       level: 210, chapter: '月亮島',   furn: 'egm_moonlamp',  name: '月亮島夜燈' },
 ];
 export const nestGiftOf = levelId => NEST_GIFTS.find(g => g.level === Number(levelId)) || null;
 export const DEFAULT_LOOK = { outfit: 'outfit.none', hat: 'hat.none', fx: 'fx.default', frame: 'frame.jelly', theme: 'theme.macaron', ring: 'ring.pink' };
