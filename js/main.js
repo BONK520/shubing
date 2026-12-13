@@ -1,14 +1,14 @@
 // 薯餅蛋蛋島 — 主程式：畫面流程、HUD、輸入、存檔、音效對應（SPEC §7）
-import { PIECES, TRIO, spritePath, spinPath } from './pieces.js?v=20261204e';
-import { SLOGANS } from './slogans.js?v=20261204e';
-import { createCloset, CATEGORIES, ITEMS, CHESTS, iconSvg, svgUrl, totalStars, setLevels, outfitSvg, outfitSkipped, ringData, ringDecoSvg, ACCESSORY_SVG, ACCESSORY_PLACE, TOY_FACE, accTune, AVATAR_BGS, avatarBg, cleanLook, nestGiftOf } from './cosmetics.js?v=20261204e';
-import { blockerCanvas } from './blockers.js?v=20261204e';
-import { mapArtHTML, mapSignsHTML, mapStations, stationAt, stationOfLevel, levelStops, levelSceneSVG } from './mapart.js?v=20261204e';
-import { getOpAlways, setOpAlways, star4 } from './opening.js?v=20261204e';
-import { DEMO, demoEngine, demoSegs } from './demos.js?v=20261204e';
-import { STORY } from './story.js?v=20261204e';
+import { PIECES, TRIO, spritePath, spinPath } from './pieces.js?v=20261213a';
+import { SLOGANS } from './slogans.js?v=20261213a';
+import { createCloset, CATEGORIES, ITEMS, CHESTS, iconSvg, svgUrl, totalStars, setLevels, outfitSvg, outfitSkipped, ringData, ringDecoSvg, ACCESSORY_SVG, ACCESSORY_PLACE, TOY_FACE, accTune, AVATAR_BGS, avatarBg, cleanLook, nestGiftOf } from './cosmetics.js?v=20261213a';
+import { blockerCanvas } from './blockers.js?v=20261213a';
+import { mapArtHTML, mapSignsHTML, mapStations, stationAt, stationOfLevel, levelStops, levelSceneSVG } from './mapart.js?v=20261213a';
+import { getOpAlways, setOpAlways, star4 } from './opening.js?v=20261213a';
+import { DEMO, demoEngine, demoSegs } from './demos.js?v=20261213a';
+import { STORY } from './story.js?v=20261213a';
 // 模組的版本參數：上面和 renderer.js 裡的 import 字串要跟這個一樣（同一個檔案用不同網址會被載成兩份）
-const MOD_V = '?v=20261204e';
+const MOD_V = '?v=20261213a';
 
 window.__plushBooted = true;
 

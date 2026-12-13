@@ -42,9 +42,18 @@ export function newT(id) {
   const ch = Math.floor((id - 131) / 5), pos = (id - 131) % 5;
   return pos === 4 ? 0.80 + 0.02 * (ch % 4) : 0.50 + 0.02 * (ch % 5) + 0.05 * pos;
 }
+// 第241關起（2026-12，照 Candy Crush 的難度起伏）：新機關的第一關放鬆，每章中間有一關比較難（hard），
+//   後面接一關喘口氣，最後一關（目前第285關）0.90；其他照 newT。
+const HARD_T = {
+  241: 0.40, 242: 0.48, 243: 0.74, 244: 0.46,
+  251: 0.40, 252: 0.50, 253: 0.76, 254: 0.48,
+  259: 0.72, 263: 0.74, 264: 0.48, 269: 0.78, 270: 0.80,
+  274: 0.76, 275: 0.82, 282: 0.74, 285: 0.90,
+};
 export function difficulty(id) {
   if (id <= 15) return 0.85 * Math.max(0, (id - 1) / 14);
   if (NEW_T[id] != null) return NEW_T[id];
+  if (HARD_T[id] != null) return HARD_T[id];
   if (id >= 131) return Math.round(newT(id) * 100) / 100;
   const k = Math.floor((id - 16) / 5), pos = (id - 16) % 5;
   if (id >= 41) return 0.70 + 0.05 * pos;
