@@ -604,6 +604,9 @@ svg.on .hi { opacity: .9; }
 .node .badge.score svg { width: 18px; height: 18px; fill: #fff; }
 .node .badge .toy-fallback { width: 100%; height: 100%; border-width: 0; --fs: 12px; }
 .node.done { --nc1: #86dbff; --nc2: #3aa4f5; --nsh: #1f6fbf; --nsh2: #12488a; --nx: #08295a; }
+/* 困難關卡（第 241 關起，levels.js 的 hard: true）：照 Candy Crush 的 Hard Level，按鈕是紫色；還沒解鎖的是淡紫灰 */
+.node.done.hard { --nc1: #d2b2ff; --nc2: #9a62f0; --nsh: #7140c8; --nsh2: #4c2596; --nx: #2a1260; }
+.node.locked.hard { --nc1: #e2d4f2; --nc2: #b49ad6; --nsh: #8f74b6; --nsh2: #6a5390; }
 /* 目前要玩的那一關：比其他關大一圈（88px），外面一圈白光＋金色光暈，打開地圖第一眼就看得到 */
 .node.current {
   width: 88px; height: 88px; z-index: 2; --nc1: #ffa6d6; --nc2: #ff4f9e; --nsh: #c42a74; --nsh2: #8e1452;
@@ -862,6 +865,13 @@ svg.on .hi { opacity: .9; }
 .ribbon::after { right: -22px; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%); border-left: 0; }
 .ribbon.sad { background: linear-gradient(180deg, #d8aab2, #b47c88); box-shadow: 0 6px 0 #8a4f5c, 0 10px 18px rgba(100, 40, 60, .3); text-shadow: 0 3px 0 rgba(100, 40, 60, .45); }   /* 失敗：灰玫瑰 */
 .ribbon.sad::before, .ribbon.sad::after { background: #a0687a; }
+/* 困難關卡的開始卡：紫色緞帶，星星上面一個紫色小牌子 */
+.start-card.hard .ribbon { background: linear-gradient(180deg, #c49bff, #8a4fe8); box-shadow: 0 6px 0 #5e2fb0, 0 10px 18px rgba(70, 30, 140, .3); text-shadow: 0 3px 0 rgba(70, 30, 140, .45); }
+.start-card.hard .ribbon::before, .start-card.hard .ribbon::after { background: #7440d0; }
+.start-card.hard .ribbon span { --o: #5a24b0; --x: #34126e; }
+.hard-tag { margin: 2px auto 2px; padding: 3px 14px; border-radius: 999px; font-size: 15px; font-weight: 900; letter-spacing: .12em;
+  color: #fff; background: linear-gradient(180deg, #b98aff, #7d45e0); box-shadow: 0 3px 0 #5a2bb0; }
+.hard-tag[hidden] { display: none; }
 
 .card-stars { display: flex; gap: 2px; align-items: flex-end; margin-top: -4px; }
 .card-stars svg { width: 34px; height: 34px; fill: #f6e5e0; stroke: #fff; stroke-width: 2; paint-order: stroke; filter: drop-shadow(0 2px 2px rgba(111, 40, 64, .2)); }

@@ -1949,6 +1949,7 @@ function buildMap(popIndex = -1) {
     const unlocked = isUnlocked(i);
     const stars = Number(save.stars[lvl.id]) || 0;
     const b = el('button', 'node');
+    if (lvl.hard) b.classList.add('hard');          // 困難關卡：紫色按鈕（照 Candy Crush 的 Hard Level）
     b.style.left = p.x + '%';
     b.style.top = p.y + 'px';
     if (!unlocked) {
@@ -1961,7 +1962,7 @@ function buildMap(popIndex = -1) {
     } else {
       b.classList.add(i === cur && stars === 0 ? 'current' : 'done');
       if (i === cur && stars === 0 && i === popIndex) b.classList.add('unlock-pop');
-      b.setAttribute('aria-label', `第 ${i + 1} 關，${stars} 顆星`);
+      b.setAttribute('aria-label', `第 ${i + 1} 關${lvl.hard ? '（困難關卡）' : ''}，${stars} 顆星`);
       b.appendChild(el('span', 'num', String(i + 1)));
       const st = el('span', 'nstars');
       for (let k = 0; k < 3; k++) st.appendChild(starSvg(k < stars ? 'on' : ''));
@@ -2377,6 +2378,9 @@ function openStartCard(i) {
   const lvl = LEVELS[i];
   cardLevel = i;
   $('#ms-title').textContent = `第 ${i + 1} 關`;
+  // 困難關卡：緞帶變紫色、星星上面多一個「困難關卡」小牌子
+  $('#m-start .start-card').classList.toggle('hard', !!lvl.hard);
+  $('#ms-hard').hidden = !lvl.hard;
   const stars = Number(save.stars[lvl.id]) || 0;
   const st = $('#ms-stars');
   st.innerHTML = '';

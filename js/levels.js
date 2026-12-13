@@ -7746,11 +7746,11 @@ const CAMP_LEVELS = [
   },
   {
     id: 240, rows: 9, cols: 7, moves: 18, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'piggy'],
-    goal: { type: 'mix', clear: ['lantern'], bakes: 3 }, stars: [15000, 30000, 45000],
+    goal: { type: 'mix', clear: ['lantern'], bakes: 4 }, stars: [15000, 30000, 45000],
     mask: CAMPER, jelly: null,
     seed: 24031,
     obstacles: [
-      '.......',
+      '..o...o',
       '.......',
       '.m...m.',
       '.......',
@@ -7760,7 +7760,7 @@ const CAMP_LEVELS = [
       '.......',
       '.......',
     ],
-    hint: '王關！點亮露營車的燈籠，再烤三次點心',
+    hint: '王關！點亮露營車的三串燈籠，再烤四次點心',
   },
 ];
 LEVELS.push(...CAMP_LEVELS);
@@ -8344,6 +8344,7 @@ const MORE_LEVELS = [
       '.......',
       '.......',
     ],
+    hard: true,
     hint: '果醬從罐口往下抹，罐底有糖霜',
   },
   {
@@ -8546,6 +8547,7 @@ const MORE_LEVELS = [
       '.ZZ.ZZ.',
       '.ZZ.ZZ.',
     ],
+    hard: true,
     hint: '兩個蛋糕，炸開一個另一個也會少好幾片',
   },
   {
@@ -8593,6 +8595,7 @@ const MORE_LEVELS = [
       '.......',
       '.......',
     ],
+    cake: { hp: 10 },
     hint: '王關！果醬蛋糕炸開，整個盤面都抹上',
   },
   {
@@ -8666,6 +8669,7 @@ const MORE_LEVELS = [
       '.......',
       '.......',
     ],
+    hard: true,
     hint: '兩個特殊方塊換在一起，打出兩次組合',
   },
   {
@@ -8704,7 +8708,7 @@ const MORE_LEVELS = [
       '.......',
       '...Q...',
       '.......',
-      '...G...',
+      '...Q...',
       '.......',
       '.T...T.',
       '.......',
@@ -8740,6 +8744,7 @@ const MORE_LEVELS = [
       '.......',
       '.......',
     ],
+    hard: true,
     hint: '鸚鵡的嘴巴沾了果醬，抹滿整隻鸚鵡',
   },
   {
@@ -8762,7 +8767,7 @@ const MORE_LEVELS = [
   },
   {
     id: 265, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'moodeng'],
-    goal: { type: 'mix', dinos: 2, clear: ['lantern'] }, stars: [15000, 30000, 45000],
+    goal: { type: 'mix', dinos: 3, clear: ['lantern'] }, stars: [15000, 30000, 45000],
     mask: TREASURE, jelly: null,
     seed: 26521,
     obstacles: [
@@ -8861,6 +8866,7 @@ const MORE_LEVELS = [
       '..232..',
       '1123211',
     ],
+    hard: true,
     hint: '神殿的糖霜一層一層，往下挖',
   },
   {
@@ -8942,6 +8948,7 @@ const MORE_LEVELS = [
       '.YXYXY.',
     ],
     alarm: { timer: 12 },
+    hard: true,
     hint: '鬧鐘響之前，用特效打破硬殼',
   },
   {
@@ -9088,6 +9095,7 @@ const MORE_LEVELS = [
       'n.....n',
     ],
     belts: [[[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6]]],
+    hard: true,
     hint: '彈珠台上有三串燈籠，全部點亮',
   },
   {
@@ -9190,6 +9198,8 @@ export function isScoreLevel(L) {
 //                                  三把火烤一次：橫直各一條；烤箱不會消失）
 //   tickets: { rate, max }         補位時掉下帶車票的方塊（票閘還關著才會掉，盤面上最多 max 張）
 //   jar: { need }                  蜂蜜罐要裝幾格（3–9，預設 6）
+//   hard: true                     困難關卡（照 Candy Crush 的 Hard Level）：地圖上的按鈕是紫色，開始卡寫「困難關卡」；
+//                                  平衡目標在 tests/sim.js 的 HARD_T（比同一章前後的關難一點）
 //   第 241 關起（2026-12，照 Candy Crush 的 Jam / Cake Bomb）：
 //   jam: [...]                     果醬（跟 jelly 一樣每一列一個字串，'*' = 一開始就有果醬）：配對裡有一格有果醬，整組都抹上；
 //                                  從果醬格發動的特效（和果醬上的組合技）打到的格子也都抹上。目標 'jam' = 整個盤面抹滿
@@ -9311,6 +9321,7 @@ export function validateLevels(levels = LEVELS, pieceIds = ALL_IDS) {
     else seenSeeds.add(L.seed);
     if (L.antiCascade != null && !(typeof L.antiCascade === 'number' && L.antiCascade >= 0 && L.antiCascade <= 1)) bad(`antiCascade 要在 0–1：${L.antiCascade}`);
     if (L.hint != null && (typeof L.hint !== 'string' || !L.hint.trim() || L.hint.length > 30)) bad('hint 要是一句短短的字');
+    if (L.hard != null && L.hard !== true) bad('hard 只能寫 true（困難關卡）');
 
     // kinds
     const kinds = Array.isArray(L.kinds) ? L.kinds : [];

@@ -360,6 +360,24 @@ and chocolate crumble; chocolate spread grows from the neighbour and melts the e
 look around) hop out at exits (cues `dino`, `dinoout` → main.js flies them to the HUD); green arrows under exits; portal
 rings on the cell edges; falling pieces drop out of a portal entrance and come in above the exit.
 
+### 8c-2. Cake bomb and jam (2026-12, levels 241+)
+
+Both copied from Candy Crush (Cake Bomb, Jam). Engine details are in the header comment of `js/engine.js`.
+- `obstacles` `Z`: four `Z` in a 2×2 block = one cake bomb (block `cake`, kind -16, `hp` = slices left, option
+  `cake: { hp = 8 }`; each part carries `ck` (cake id) and `part` 0–3, all four share `hp`). Never moves. Each of its four
+  cells loses one slice per step when a match is next to it or an effect hits it; every part is listed in `blockerHits`
+  with the new `hp`. At 0 the four parts are removed, effect `{ fx: 'cake', r, c }` (top-left) and every cell of the
+  board is hit once. `stats.cakeLeft`, `prog.cakesBlown`; goal `clear: ['cake']`.
+- Level field `jam: [rowStrings]` (`*` = jam): a layer like jelly. A match group with a jam cell covers all its cells;
+  a special fired from a jam cell (and a combo with a swapped piece on jam, and a cake that has jam under it) covers every
+  cell it hits. Events carry `jam` (0/1 per cell) on jam levels, `clear` adds `jamHits [{ r, c }]`, each new cell scores
+  `SCORE.jam` (1,000). `stats.jamLeft` = cells without jam; goal `{ type: 'jam' }` or `mix { jam: true }`. Jam levels must
+  not have chocolate pots, gates, honey jars, balloons or dinos (those cells could never be covered).
+- Renderer: the top-left part draws the whole cake (`paintCake` in `js/blockers.js`, slices disappear one by one, the
+  candle flame grows at 2 slices); explosion = flash, two rings, board flash, crumbs and 「蛋糕炸彈！」. Jam = `paintJamTile`
+  under the pieces (spreads in with a little bounce) plus a thin red outline over the pieces (not on cake cells). HUD
+  icon of the jam goal = `paintJamJar`. Tutorial cards `jam` / `cake` with demos in `js/demos.js`.
+
 ## 8b. Wardrobe (three-star cosmetics) — `js/cosmetics.js`
 
 - `DEBUG_UNLOCK_ALL_COSMETICS` (top of the file): `true` unlocks every cosmetic for previewing; ship with `false`.
