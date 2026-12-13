@@ -782,7 +782,7 @@ export function createEngine(opts = {}) {
         st.done.has(k) || st.prot.has(k) || (r === src.r && c === src.c)) return;
       const underDino = r > 0 && grid[r - 1][c] && grid[r - 1][c].block === 'dino';
       if (p.block === 'alarm' && p.hp <= 3) tiers[0].push({ r, c });
-      else if (jel[r][c] > 0) tiers[1].push({ r, c });
+      else if (jel[r][c] > 0 || (jamOn && !jam[r][c] && jam[src.r][src.c])) tiers[1].push({ r, c });   // 果醬上的飛天玩偶飛去沒有果醬的地方
       else if (collect && p.kind >= 0 && collect[p.kind] > (cleared[p.kind] || 0)) tiers[2].push({ r, c });
       else if (underDino) tiers[3].push({ r, c });                       // clear the way for a dino
       else if (p.block || lock[r][c]) tiers[4].push({ r, c });            // frosting, chocolate, licorice, alarms, cages

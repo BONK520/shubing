@@ -22,7 +22,7 @@
 import { SLOGANS, cascadeSlogan } from './slogans.js?v=20261204e';
 import { TOY_FACE, ACCESSORY_PLACE, accTune, ACCESSORY_SVG, svgUrl } from './cosmetics.js?v=20261204e';
 import { paintCage, paintFrost, paintChoco, paintSwirl, paintAlarm, paintShell, paintPot, paintWrap, paintExitArrow, PORTAL_COLORS, CRUMBS,
-  paintTicket, paintGate, paintBalloon, paintJar, paintSurprise, paintLantern, paintOven, LANTERN_COLORS } from './blockers.js?v=20261204e';
+  paintTicket, paintGate, paintBalloon, paintJar, paintSurprise, paintLantern, paintOven, paintCake, paintJamTile, LANTERN_COLORS } from './blockers.js?v=20261204e';
 
 // 數字用胖數字 PlushNum（只有數字和符號，style.css 的 unicode-range），其他字是源泉圓體
 const FONT = '"PlushNum", "GenSenRounded", "Baloo 2", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif';
@@ -41,8 +41,8 @@ const SWAP_BACK_MS = 170; //                 彈回來
 const POP_MS = 380;       // 消除：放大 + 白光 → 碎開
 const POP_HIT = 75;       // 頓幀：被消的玩偶先在 75ms 內放大到 1.2 倍、閃一下亮白，才「啵」地爆開
 // 機關被消掉 / 被打一下時的音效提示名稱（main.js 的 CUE_SOUND 再對到實際的聲音）
-const BLOCK_CUE = { frost: 'frost', choco: 'choco', alarm: 'alarmoff', shell: 'shell', gate: 'gate', jar: 'jar', surprise: 'egg', lantern: 'lantern', oven: 'oven' };
-const BLOCK_HIT_CUE = { frost: 'frost', shell: 'shell', gate: 'gate', jar: 'jarfill', surprise: 'eggcrack', oven: 'ovenfire' };
+const BLOCK_CUE = { frost: 'frost', choco: 'choco', alarm: 'alarmoff', shell: 'shell', gate: 'gate', jar: 'jar', surprise: 'egg', lantern: 'lantern', oven: 'oven', cake: 'cake' };
+const BLOCK_HIT_CUE = { frost: 'frost', shell: 'shell', gate: 'gate', jar: 'jarfill', surprise: 'eggcrack', oven: 'ovenfire', cake: 'cakehit' };
 const POP_LEAD = 150;     // 最後一顆閃光之後 ~150ms 上面的方塊才開始往下灌（碎開的動畫在背景收尾，不等；2026-11 從 105 拉長，消掉的那一下看得到）
 const GROUP_STAGGER = 40; // 同一步裡好幾組消除：一組接一組爆，音高一組比一組高（2026-11 從 24 拉開，聲音不會黏成一團）
 const POP_SEQ = 34;       // 同一組裡一顆接一顆爆（「啵、啵、啵」）
@@ -396,6 +396,8 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
   let shakes = [];
   let sched = [];                   // 定時動作 { t, fn }
   const jellyFx = new Map();        // key -> { t0, from }
+  const jamFx = new Map();          // 果醬剛抹上的那一格：key -> { t0 }
+  let jamL = [];                    // 果醬（0 / 1，第 241 關起）
   let selected = null, hintPair = null, dragState = null;
   let fallSeq = 0;
   // 盤面機關：鐵籠子（每格 0 / 1）、龍龍出口、傳送門、輸送帶（每條是一串格子，方塊照順序往下一格跑）
@@ -2229,7 +2231,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
   // ================= 盤面同步 =================
   function make2D(r, c, v) { return Array.from({ length: r }, () => new Array(c).fill(v)); }
   function newVisual(p, r, c) {
-    return { id: p.id, kind: p.kind, special: p.special || 'none', block: p.block || null, hp: p.hp | 0, tk: p.tk | 0, jk: p.jk, r, c, mv: null,
+    return { id: p.id, kind: p.kind, special: p.special || 'none', block: p.block || null, hp: p.hp | 0, tk: p.tk | 0, jk: p.jk, part: p.part | 0, r, c, mv: null,
       landT: -1e9, landAmp: 0, popT: -1e9, hideUntil: 0, morph: null, phase: Math.random() * Math.PI * 2 };
   }
   function cellV(q) { return q && cellMap[q.r] ? cellMap[q.r][q.c] || null : null; }
@@ -2257,11 +2259,11 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
   }
   // 動畫還在跑、而且終點就是這一格：保留（掉到一半的方塊繼續掉）；其他情況直接放到格子上
   function mvEndsAt(m, r, c) { return m && Math.abs(m.x1 - c) < 1e-6 && Math.abs(m.y1 - r) < 1e-6; }
-  function syncBoard(grid, jel, lk) {
+  function syncBoard(grid, jel, lk, jm) {
     if (!Array.isArray(grid) || !grid.length) return;
     const R = grid.length, C = (grid[0] || []).length;
     if (R !== rows || C !== cols) {
-      rows = R; cols = C; mask = make2D(R, C, true); jelly = make2D(R, C, 0); locks = make2D(R, C, 0); geom();
+      rows = R; cols = C; mask = make2D(R, C, true); jelly = make2D(R, C, 0); jamL = make2D(R, C, 0); locks = make2D(R, C, 0); geom();
     }
     if (Array.isArray(lk)) locks = lk.map(row => row.slice());
     const nv = new Map();
@@ -2273,25 +2275,27 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
       if (!v || nv.has(p.id)) v = newVisual(p, r, c);
       if (!mvEndsAt(v.mv, r, c)) v.mv = null;
       if (v.morph && (v.kind !== p.kind || v.special !== (p.special || 'none'))) v.morph = null;
-      v.kind = p.kind; v.special = p.special || 'none'; v.block = p.block || null; v.hp = p.hp | 0; v.tk = p.tk | 0; v.jk = p.jk; v.r = r; v.c = c;
+      v.kind = p.kind; v.special = p.special || 'none'; v.block = p.block || null; v.hp = p.hp | 0; v.tk = p.tk | 0; v.jk = p.jk; v.part = p.part | 0; v.r = r; v.c = c;
       nv.set(p.id, v);
       cellMap[r][c] = v;
     }
     visuals = nv;
     if (jel) jelly = readJelly(jel, rows, cols);
+    if (jm) jamL = readJelly(jm, rows, cols);
   }
   function setBoard(snap) {
     if (destroyed) return;
     gen++;
     abortWaits();
     sched = []; ghosts = []; fx = []; parts = []; texts = []; praises = []; word = null; shakes = []; surpriseUsed = false;
-    jellyFx.clear(); selected = null; hintPair = null; dragState = null;
+    jellyFx.clear(); jamFx.clear(); selected = null; hintPair = null; dragState = null;
     locks = []; exitCells = []; portalList = []; beltList = [];
     if (!snap || !snap.grid) { rows = 0; cols = 0; visuals = new Map(); cellMap = []; bgCache = null; updateUnder(); requestDraw(); return; }
     const R = snap.rows || snap.grid.length, C = snap.cols || (snap.grid[0] || []).length;
     rows = R; cols = C;
     mask = readMask(snap.mask, R, C);
     jelly = readJelly(snap.jelly, R, C);
+    jamL = readJelly(snap.jam, R, C);
     locks = Array.isArray(snap.lock) ? snap.lock.map(row => (row || []).slice()) : make2D(R, C, 0);
     if (Array.isArray(snap.exits)) for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (snap.exits[r] && snap.exits[r][c]) exitCells.push({ r, c });
     if (Array.isArray(snap.portals)) portalList = snap.portals.filter(q => q && q.from && q.to).map(q => ({ from: { ...q.from }, to: { ...q.to } }));
@@ -2725,6 +2729,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
         return i < 0 ? -1 : BOMB_FIRST + i * bombStagger(ts.length);
       }
       case 'board': return Math.hypot(r - (rows - 1) / 2, c - (cols - 1) / 2) * BOARD_MS;
+      case 'cake': return Math.hypot(r - (e.r + 0.5), c - (e.c + 0.5)) * BOARD_MS;     // 蛋糕炸彈：從蛋糕中間往外炸
       case 'fish': return e.to && r === e.to.r && c === e.to.c ? fishMs(e) : -1;
       case 'ticket': return e.to && r === e.to.r && c === e.to.c ? TICKET_MS : -1;
     }
@@ -2766,8 +2771,16 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
     });
 
     // --- 效果的啟動時間：被別的效果波及的特殊方塊，等波及到了才發動 ---
-    const E = effects.map(e => ({ e, r: e.r, c: e.c, start: Infinity, board: e.fx === 'board' }));
+    const E = effects.map(e => ({ e, r: e.r, c: e.c, start: Infinity, board: e.fx === 'board',
+      cells: e.fx === 'cake' ? [[e.r, e.c], [e.r, e.c + 1], [e.r + 1, e.c], [e.r + 1, e.c + 1]] : null }));
     for (const x of E) {
+      if (x.cells) {
+        // 蛋糕炸彈：四格裡哪一格先被旁邊的配對碰到（被別的特效打到的，下面一起算）
+        let tm = Infinity;
+        for (const [cr, cc] of x.cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = key(cr + dr, cc + dc); if (matchT.has(n)) tm = Math.min(tm, matchT.get(n) + 90); }
+        x.start = tm;
+        continue;
+      }
       const it = x.board ? null : remAt.get(key(x.r, x.c));
       if (x.board || (it && (it.cause === 'match' || it.cause === 'combo'))) x.start = x.board ? 0 : (matchT.get(key(x.r, x.c)) || 0);
       else if (!it || it.cause === 'near') {
@@ -2784,8 +2797,10 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
         let best = x.start;
         for (const y of E) {
           if (y === x || y.start === Infinity) continue;
-          const tr = travel(y.e, x.r, x.c);
-          if (tr >= 0 && y.start + tr + CHAIN_MS < best) best = y.start + tr + CHAIN_MS;
+          for (const [cr, cc] of x.cells || [[x.r, x.c]]) {
+            const tr = travel(y.e, cr, cc);
+            if (tr >= 0 && y.start + tr + CHAIN_MS < best) best = y.start + tr + CHAIN_MS;
+          }
         }
         if (best < x.start) { x.start = best; changed = true; }
       }
@@ -2811,6 +2826,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
     const unlocks = (ev.unlocks || []).filter(Boolean), bhits = (ev.blockerHits || []).filter(Boolean);
     for (const q of unlocks) remT.set(key(q.r, q.c), Math.max(remT.get(key(q.r, q.c)) || 0, hitAt(q.r, q.c, 'any')));
     for (const q of bhits) remT.set(key(q.r, q.c), Math.max(remT.get(key(q.r, q.c)) || 0, hitAt(q.r, q.c, 'any')));
+    for (const x of E) if (x.cells) for (const [cr, cc] of x.cells) remT.set(key(cr, cc), x.start);   // 蛋糕四格在炸開那一刻消失
     for (const x of E) {     // 彩色炸彈本身等閃電放完才消失
       if (x.e.fx !== 'bomb') continue;
       const n = (x.e.targets || []).length, k = key(x.r, x.c);
@@ -2850,7 +2866,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
       const m = it.cause === 'match' ? mergeTo.get(k) : null;
       const tm = tOf(it.r, it.c);
       const ch = charge && it.piece && charge.ids.has(it.piece.id) ? { t: charge.t, dur: charge.dur, S: charge.S, x: charge.at.c, y: charge.at.r } : null;
-      ghosts.push({ kind: p.kind, special: p.special || 'none', block: p.block || null, hp: p.hp | 0, jk: p.jk, x: gx, y: gy, t0: t0 + tm,
+      ghosts.push({ kind: p.kind, special: p.special || 'none', block: p.block || null, hp: p.hp | 0, jk: p.jk, part: p.part | 0, x: gx, y: gy, t0: t0 + tm,
         dur: m ? MERGE_MS : POP_MS, to: m ? { x: m.c, y: m.r } : null, fired: false, heavy, phase, charge: ch });
       if (p.block) cue(BLOCK_CUE[p.block] || 'swirl', tm + POP_HIT, { r: it.r, c: it.c, block: p.block });
       if (p.block === 'lantern' || p.block === 'gate' || p.block === 'jar' || p.block === 'surprise') {
@@ -2895,6 +2911,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
         else if (q.block === 'jar') sparkle(q.c + 0.5, q.r + 0.4, 5, tt, 0.3);
         else if (q.block === 'oven') { crumbs(q.c + 0.5, q.r + 0.3, 'oven', 1, tt, q.left ? 5 : 12); if (!q.left) addText('烤好了！', q.c + 0.5, q.r - 0.1, tt + 40, [255, 150, 60], true); }
         else if (q.block === 'gate') fx.push({ type: 'pring', x: q.c + 0.5, y: q.r + 0.5, t0: tt, dur: 320, col: RING_GOLD, R: 0.9 });
+        else if (q.block === 'cake' && v && !v.part) { crumbs(q.c + 1, q.r + 1, 'cake', 1, tt, 9); sparkle(q.c + 1, q.r + 1, 4, tt, 0.6); }
         if (v) { v.hp = q.left | 0; v.landT = tt; v.landAmp = 0.16; }
       });
       cue(BLOCK_HIT_CUE[q.block] || 'frost', tm, { r: q.r, c: q.c, block: q.block, left: q.left | 0 });
@@ -2948,6 +2965,16 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
         fx.push({ type: 'boardfx', t0: at0, dur: 800 });
         shake(9, 560, at0);
         cue('board', st);
+      } else if (e.fx === 'cake') {
+        // 蛋糕炸彈炸開：中間一道大閃光、兩圈光波往外推，整個盤面閃一下，噴出奶油和草莓碎屑
+        const x0 = e.c + 1, y0 = e.r + 1;
+        fx.push({ type: 'flash', x: x0, y: y0, t0: at0, dur: 420, R: 2.6 });
+        fx.push({ type: 'ring', x: x0, y: y0, R: Math.max(rows, cols) * 0.9, t0: at0, dur: 700, col: [255, 156, 194] });
+        fx.push({ type: 'ring', x: x0, y: y0, R: Math.max(rows, cols) * 0.6, t0: at0 + 120, dur: 600, col: RING_GOLD });
+        fx.push({ type: 'boardfx', t0: at0 + 60, dur: 700 });
+        at(at0, tt => { crumbs(x0, y0, 'cake', 1, tt, 26); sparkle(x0, y0, 18, tt, 1.6); addText('蛋糕炸彈！', x0, y0 - 0.4, tt + 40, [255, 110, 160], true); });
+        shake(10, 620, at0);
+        cue('board', st);
       }
     }
     if (!charge && removed.some(r => r.cause === 'combo')) cue('combo', 0);
@@ -2995,6 +3022,17 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
         jelly[jh.r][jh.c] = left;
         if (left < from) jellyFx.set(key(jh.r, jh.c), { t0: tt, from });
         iceBurst(jh.c + 0.5, jh.r + 0.5, tt);                      // 清脆的碎冰
+      });
+    }
+
+    // --- 果醬：抹上的那一刻果醬從中間「啪」地攤開 ---
+    for (const jm of ev.jamHits || []) {
+      if (!jm) continue;
+      at(t0 + tOf(jm.r, jm.c), tt => {
+        if (!jamL[jm.r]) return;
+        jamL[jm.r][jm.c] = 1;
+        jamFx.set(key(jm.r, jm.c), { t0: tt });
+        crumbs(jm.c + 0.5, jm.r + 0.5, 'jam', 1, tt, 4);
       });
     }
 
@@ -3460,7 +3498,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
       try { await animateEvent(ev, next); } catch (e) { console.error('[renderer]', e); }
       curOpts = null;
       if (myGen !== gen || destroyed) return;
-      try { if (ev && ev.board) syncBoard(ev.board, ev.jelly, ev.lock); } catch (e) { console.error('[renderer] sync', e); }
+      try { if (ev && ev.board) syncBoard(ev.board, ev.jelly, ev.lock, ev.jam); } catch (e) { console.error('[renderer] sync', e); }
       requestDraw();
     }
   }
@@ -3819,6 +3857,23 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
   }
   const RING_GOLD = [255, 205, 70], RING_BLUE = [140, 205, 255];
   // ================= 盤面機關 =================
+  // 蛋糕炸彈（2×2 那麼大）和果醬（四種形狀輪流）的圖，跟著格子大小重畫
+  const cakeCache = new Map(), jamCache = new Map();
+  let cakeS = 0;
+  function cakeSprite(hp) {
+    const S = Math.max(16, Math.round(cs * 2 * dpr));
+    if (S !== cakeS) { cakeCache.clear(); jamCache.clear(); cakeS = S; }
+    let c = cakeCache.get(hp);
+    if (!c) { c = makeCanvas(S, S); paintCake(c.getContext('2d'), S, hp); cakeCache.set(hp, c); }
+    return c;
+  }
+  function jamSprite(v) {
+    const S = Math.max(8, Math.round(cs * dpr));
+    if (Math.round(cs * 2 * dpr) !== cakeS) { cakeCache.clear(); jamCache.clear(); cakeS = Math.max(16, Math.round(cs * 2 * dpr)); }
+    let c = jamCache.get(v);
+    if (!c) { c = makeCanvas(S, S); paintJamTile(c.getContext('2d'), S, v); jamCache.set(v, c); }
+    return c;
+  }
   function blockSprite(type, hp = 1) {
     const S = Math.max(8, Math.round(cs * dpr));
     if (S !== blockS) { blockCache.clear(); blockS = S; }
@@ -3929,8 +3984,16 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
     }
   }
   // 一顆機關（糖霜 / 巧克力 / 甘草 / 龍龍）：s 縮放、sx / sy 壓扁（以底部為準）
-  function drawBlock(block, hp, cx, cy, s, sx, sy, t, phase, white = 0, hatchT = 0, jk = undefined) {
+  function drawBlock(block, hp, cx, cy, s, sx, sy, t, phase, white = 0, hatchT = 0, jk = undefined, part = 0) {
     const ga = ctx.globalAlpha, w = cs * s * sx, h = cs * s * sy, dy = (1 - sy) * cs * s * 0.5;
+    if (block === 'cake') {
+      // 蛋糕炸彈：左上那一格畫整個 2×2 的蛋糕，其他三格不畫；快吃光時微微抖動
+      if (part) return;
+      const z = cs * 2 * s, jit = hp <= 2 ? Math.sin(t / 45 + phase) * cs * 0.02 : 0;
+      ctx.drawImage(cakeSprite(hp), cx + cs * 0.5 - z * sx / 2 + jit, cy + cs * 0.5 - z * sy / 2 + dy * 2, z * sx, z * sy);
+      if (white > 0) { ctx.globalAlpha = ga * white; ctx.drawImage(getGlowCol([255, 255, 255]), cx + cs * 0.5 - z / 2, cy + cs * 0.5 - z / 2, z, z); ctx.globalAlpha = ga; }
+      return;
+    }
     if (block === 'dino') {
       // 綠色的光一明一暗；東張西望（每隔幾秒轉頭）、輕輕彈跳。還沒救出來時坐在蛋殼裡（只露出上半身），
       // 到出口破殼之後（hatchT）殼不見、身體變回原本大小（animExit 再把牠放大、往上飛）
@@ -4199,7 +4262,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
       ctx.drawImage(g, cx - gs / 2, cy - gs / 2, gs, gs);
       ctx.globalAlpha = 1;
     }
-    if (v.block) { drawBlock(v.block, v.hp, cx, cy, st.s, st.sx, st.sy, t, v.phase, 0, v.hatchT || 0, v.jk); return; }
+    if (v.block) { drawBlock(v.block, v.hp, cx, cy, st.s, st.sx, st.sy, t, v.phase, 0, v.hatchT || 0, v.jk, v.part); return; }
     let kind = v.kind, special = v.special;
     if (v.morph) {
       if (t < v.morph.until) { kind = v.morph.kind; special = v.morph.special; } else v.morph = null;
@@ -4260,7 +4323,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
     try { drawSelectedBody(v, cx, cy, s, t, age); } finally { ctx.restore(); }
   }
   function drawSelectedBody(v, cx, cy, s, t, age) {
-    if (v.block) { drawBlock(v.block, v.hp, cx, cy, s, 1, 1, t, v.phase, 0, 0, v.jk); return; }
+    if (v.block) { drawBlock(v.block, v.hp, cx, cy, s, 1, 1, t, v.phase, 0, 0, v.jk, v.part); return; }
     if (v.tk) { drawSelectedToy(v, cx, cy, s, t, age); drawTicketTag(cx, cy, s, t, v.phase); return; }
     drawSelectedToy(v, cx, cy, s, t, age);
   }
@@ -4432,6 +4495,49 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
     }
   }
 
+  // 果醬：畫在果凍那一層（方塊底下）；剛抹上的那一格從中間攤開、彈一下
+  function drawJam(t) {
+    if (!jamL.length) return;
+    for (let r = 0; r < rows; r++) {
+      const jr = jamL[r];
+      if (!jr) continue;
+      for (let c = 0; c < cols; c++) {
+        if (!mask[r][c] || !jr[c]) continue;
+        let s = 1;
+        const jf = jamFx.size ? jamFx.get(r * 1024 + c) : null;
+        if (jf) {
+          const p = (t - jf.t0) / 380;
+          if (p >= 1) jamFx.delete(r * 1024 + c);
+          else s = p < 0 ? 0 : Math.min(1.12, 1 - Math.pow(1 - p, 3) * 1.0 + 0.12 * Math.sin(p * Math.PI));
+        }
+        if (s <= 0.01) continue;
+        const x = ox + (c + 0.5) * cs, y = oy + (r + 0.5) * cs, z = cs * s;
+        ctx.drawImage(jamSprite((r * 7 + c * 3) % 4), x - z / 2, y - z / 2, z, z);
+      }
+    }
+  }
+  // 果醬的外框：畫在方塊上面一圈細細的紅邊，方塊蓋住果醬時也看得出哪幾格已經抹上了
+  function drawJamRims() {
+    if (!jamL.length) return;
+    ctx.save();
+    ctx.lineWidth = Math.max(1.5, cs * 0.045);
+    ctx.strokeStyle = 'rgba(214,30,76,0.85)';
+    for (let r = 0; r < rows; r++) {
+      const jr = jamL[r];
+      if (!jr) continue;
+      for (let c = 0; c < cols; c++) {
+        if (!mask[r][c] || !jr[c]) continue;
+        const i = cs * 0.07;
+        ctx.beginPath();
+        const x = ox + c * cs + i, y = oy + r * cs + i, w = cs - 2 * i, rad = cs * 0.2;
+        ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + w, rad); ctx.arcTo(x + w, y + w, x, y + w, rad);
+        ctx.arcTo(x, y + w, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   const fallCols = [];
   function drawPieces(t) {
     const sel = selected ? cellV(selected) : null;
@@ -4453,6 +4559,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
     for (const [v, st] of late) drawVisual(v, st, t);
     if (lanterns.length) { drawLanternThreads(lanterns); for (const [v, st] of lanterns) drawVisual(v, st, t); }
     drawJellyRims(t);
+    drawJamRims();
     drawLocks(t);
     drawBeltsTop(t);
     if (falling.length) {
@@ -4505,7 +4612,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
         continue;
       }
       if (p < 0) {
-        if (g.block) drawBlock(g.block, g.hp, cx0, cy0, 1, 1, 1, t, g.phase);
+        if (g.block) drawBlock(g.block, g.hp, cx0, cy0, 1, 1, 1, t, g.phase, 0, 0, g.jk, g.part);
         else drawPieceAt(g.kind, g.special, cx0, cy0, 1, 1, 1, t, g.phase);
         continue;
       }
@@ -4529,7 +4636,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
       if (g.block) {
         const q = POP_HIT / g.dur;
         const sc = p < q ? 1 + 0.15 * easeOutCubic(p / q) : 1.15 * (1 - easeInCubic((p - q) / (1 - q)));
-        if (sc > 0.01) { ctx.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; drawBlock(g.block, g.hp, cx0, cy0, sc, 1, 1, t, g.phase, p < q ? 0.5 * p / q : 0); ctx.globalAlpha = 1; }
+        if (sc > 0.01) { ctx.globalAlpha = p < 0.6 ? 1 : 1 - (p - 0.6) / 0.4; drawBlock(g.block, g.hp, cx0, cy0, sc, 1, 1, t, g.phase, p < q ? 0.5 * p / q : 0, 0, g.jk, g.part); ctx.globalAlpha = 1; }
         continue;
       }
       if (!g.fired) {
@@ -5087,6 +5194,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
       ctx.setTransform(dpr, 0, 0, dpr, sx * dpr, sy * dpr);
       if (bgCache) ctx.drawImage(bgCache.c, bgCache.x, bgCache.y, bgCache.w, bgCache.h);
       drawJelly(t);
+      drawJam(t);
       drawBelts(t);
       drawPieces(t);
       drawGhosts(t);
@@ -5103,7 +5211,7 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
 
   // ================= 主迴圈 =================
   function moving(t) {
-    if (sched.length || ghosts.length || fx.length || parts.length || texts.length || praises.length || word || banners.length || shakes.length || dragState || jellyFx.size) return true;
+    if (sched.length || ghosts.length || fx.length || parts.length || texts.length || praises.length || word || banners.length || shakes.length || dragState || jellyFx.size || jamFx.size) return true;
     for (const v of visuals.values()) {
       const m = v.mv;
       if (m && t < m.t0 + m.dur + 20) return true;

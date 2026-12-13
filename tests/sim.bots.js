@@ -147,8 +147,16 @@ function bestMove(s, moves, level, e, W, rnd) {
     surprise: leftOf('egg') > 0 ? W.block * urg('egg') : 0.5,
     lantern: leftOf('lantern') > 0 ? W.block * urg('lantern') : 0.3,
     oven: leftOf('bake') > 0 ? W.block * urg('bake') : 0.3,
+    // 第241關起：蛋糕炸彈每一格少一片（快炸開的時候更想打：炸開會清掉整個盤面）
+    cake: leftOf('cake') > 0 ? W.block * urg('cake') : W.block * 0.5,
   };
-  const blkV = q => (q.block === 'alarm' ? W.alarm * (q.hp <= 2 ? 3 : q.hp <= 4 ? 1.5 : 0.6) : BLK[q.block]);
+  const blkV = q => (q.block === 'alarm' ? W.alarm * (q.hp <= 2 ? 3 : q.hp <= 4 ? 1.5 : 0.6)
+    : q.block === 'cake' ? BLK.cake * (q.hp <= 2 ? 4 : q.hp <= 4 ? 1.6 : 1) : BLK[q.block]);
+  // 果醬：有果醬的那一組配對、從果醬格發動的特效，沒有果醬的格子每一格都算（越少越想抹）
+  const JM = s.jam || null;
+  const jamGoal = !!JM && leftOf('jam') > 0;
+  const jamW = jamGoal ? W.jelly * (1 + W.urgency / Math.max(1, leftOf('jam'))) : 0;
+  const noJam = k => !JM[(k / C) | 0][k % C];
   // 訂單：還要做的特殊方塊 / 組合（做出來加分；組合訂單也會想先做出那兩種特殊方塊）
   const orderNeed = {};
   for (const q of parts) if (q.kind === 'order' && partLeft(q, st, kindOf) > 0) orderNeed[q.what] = true;
@@ -278,10 +286,11 @@ function bestMove(s, moves, level, e, W, rnd) {
         else addSq(area, b.r, b.c, 2);
       }
       for (const k of area) v += cellVal(k);
+      if (jamGoal && (JM[a.r][a.c] || JM[b.r][b.c])) for (const k of area) if (noJam(k)) v += jamW;
       v += W.combo + comboBonus(p.special, q.special) + mech(new Set(), area, null);
     } else {
       g[a.r][a.c] = q; g[b.r][b.c] = p;
-      const matched = new Set();
+      const matched = new Set(), jamCells = new Set();
       let low = 0;
       for (const [r, c] of [[a.r, a.c], [b.r, b.c]]) {
         const L = lineInfo(r, c);
@@ -289,7 +298,10 @@ function bestMove(s, moves, level, e, W, rnd) {
         if (L.shape) v += W[L.shape] + shapeBonus(L.shape);
         low = Math.max(low, L.low);
         for (const k of L.cells) matched.add(k);
+        if (jamGoal && L.cells.some(k => !noJam(k))) for (const k of L.cells) jamCells.add(k);
       }
+      let jamFire = false;
+      for (const k of jamCells) if (noJam(k)) v += jamW;
       for (const k of matched) {
         v += cellVal(k);
         const y = (k / C) | 0, x = k % C, sp = g[y][x].special;
@@ -297,8 +309,10 @@ function bestMove(s, moves, level, e, W, rnd) {
         else if (sp === 'v') addCol(area, x);
         else if (sp === 'wrap') addSq(area, y, x, 1);
         else if (sp === 'fish') v += W.fire * fishHit();
+        if (sp !== 'none' && (jamCells.has(k) || (JM && !noJam(k)))) jamFire = true;
       }
       for (const k of area) if (!matched.has(k)) v += W.fire * cellVal(k);
+      if (jamGoal && jamFire) for (const k of area) if (!jamCells.has(k) && noJam(k)) v += jamW;
       v += W.low * (low / Math.max(1, R - 1));
       g[a.r][a.c] = p; g[b.r][b.c] = q;
       v += mech(matched, area, mv);
