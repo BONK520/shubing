@@ -7662,10 +7662,10 @@ const CAMPER = [      // 露營車（第 240 關）：車頂、兩扇車窗、�
 ];
 const CAMP_LEVELS = [
   {
-    id: 236, rows: 9, cols: 7, moves: 12, kinds: ['dog', 'sloth', 'egg', 'snoopy', 'piggy'],
-    goal: { type: 'clear', what: ['lantern'] }, stars: [15000, 30000, 45000],
+    id: 236, rows: 9, cols: 7, moves: 10, kinds: ['dog', 'sloth', 'egg', 'snoopy', 'piggy'],
+    goal: { type: 'clear', what: ['lantern'] }, stars: [13000, 26000, 39000],
     mask: TENT, jelly: null,
-    seed: 23627,
+    seed: 23632,
     obstacles: [
       '.......',
       '.......',
@@ -7680,10 +7680,10 @@ const CAMP_LEVELS = [
     hint: '帳篷外掛了兩串燈籠，禮物裡有條紋方塊',
   },
   {
-    id: 237, rows: 9, cols: 7, moves: 12, kinds: ['egg', 'sloth', 'dog', 'piggy'],
-    goal: { type: 'bake', count: 3 }, stars: [15000, 30000, 45000],
+    id: 237, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'bake', count: 3 }, stars: [9000, 18000, 27000],
     mask: CAMPFIRE, jelly: null,
-    seed: 23725,
+    seed: 23726,
     obstacles: [
       '.......',
       '.......',
@@ -7698,8 +7698,8 @@ const CAMP_LEVELS = [
     hint: '營火旁邊的烤箱，消三次就烤一次',
   },
   {
-    id: 238, rows: 9, cols: 7, moves: 14, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
-    goal: { type: 'jelly' }, stars: [15000, 30000, 45000],
+    id: 238, rows: 9, cols: 7, moves: 11, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [18000, 36000, 54000],
     mask: MARSHMALLOW, jelly: [
       '.......',
       '.......',
@@ -7726,10 +7726,10 @@ const CAMP_LEVELS = [
     hint: '棉花糖沾了巧克力，果凍要清光',
   },
   {
-    id: 239, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'nyanko', 'piggy'],
-    goal: { type: 'dino', count: 2 }, stars: [15000, 30000, 45000],
+    id: 239, rows: 9, cols: 7, moves: 19, kinds: ['sloth', 'dog', 'egg', 'nyanko', 'piggy'],
+    goal: { type: 'dino', count: 2 }, stars: [10000, 20000, 30000],
     mask: SLEEPINGBAG, jelly: null,
-    seed: 23924,
+    seed: 23927,
     obstacles: [
       '.......',
       '.......',
@@ -7745,10 +7745,10 @@ const CAMP_LEVELS = [
     hint: '龍龍鑽進睡袋裡，帶牠鑽出來',
   },
   {
-    id: 240, rows: 9, cols: 7, moves: 18, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'piggy'],
-    goal: { type: 'mix', clear: ['lantern'], bakes: 4 }, stars: [15000, 30000, 45000],
+    id: 240, rows: 9, cols: 7, moves: 12, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'piggy'],
+    goal: { type: 'mix', clear: ['lantern'], bakes: 4 }, stars: [8000, 16000, 24000],
     mask: CAMPER, jelly: null,
-    seed: 24031,
+    seed: 24037,
     obstacles: [
       '..o...o',
       '.......',
@@ -8271,10 +8271,10 @@ const ARCADE = [   // 電玩大王（第 285 關）
 ];
 const MORE_LEVELS = [
   {
-    id: 241, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy'],
-    goal: { type: 'jam' }, stars: [15000, 30000, 45000],
+    id: 241, rows: 9, cols: 7, moves: 14, kinds: ['sloth', 'dog', 'egg', 'piggy'],
+    goal: { type: 'jam' }, stars: [23000, 46000, 69000],
     mask: STRAWBERRY, jelly: null,
-    seed: 24121,
+    seed: 24126,
     jam: [
       '.......',
       '.......',
@@ -8289,10 +8289,10 @@ const MORE_LEVELS = [
     hint: '新機關！配對碰到果醬，整組都會抹上',
   },
   {
-    id: 242, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
-    goal: { type: 'jam' }, stars: [15000, 30000, 45000],
+    id: 242, rows: 9, cols: 7, moves: 17, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
+    goal: { type: 'jam' }, stars: [27000, 54000, 81000],
     mask: BERRYBASKET, jelly: null,
-    seed: 24221,
+    seed: 24222,
     obstacles: [
       '.......',
       '.L...L.',
@@ -8318,10 +8318,10 @@ const MORE_LEVELS = [
     hint: '果醬上的條紋方塊，一發就抹一整排',
   },
   {
-    id: 243, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'snoopy'],
-    goal: { type: 'jam' }, stars: [15000, 30000, 45000],
+    id: 243, rows: 9, cols: 7, moves: 26, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'snoopy'],
+    goal: { type: 'jam' }, stars: [33000, 66000, 99000],
     mask: JAMJAR, jelly: null,
-    seed: 24321,
+    seed: 24322,
     obstacles: [
       '.......',
       '.......',
@@ -8348,10 +8348,10 @@ const MORE_LEVELS = [
     hint: '果醬從罐口往下抹，罐底有糖霜',
   },
   {
-    id: 244, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'piggy', 'nyanko'],
-    goal: { type: 'order', orders: { wrap: 3 } }, stars: [15000, 30000, 45000],
+    id: 244, rows: 9, cols: 7, moves: 23, kinds: ['dog', 'sloth', 'egg', 'piggy', 'nyanko'],
+    goal: { type: 'order', orders: { wrap: 3 } }, stars: [18000, 36000, 54000],
     mask: BERRYPIE, jelly: null,
-    seed: 24421,
+    seed: 24427,
     obstacles: [
       '.......',
       '.......',
@@ -8366,8 +8366,8 @@ const MORE_LEVELS = [
     hint: '做出三個包裝糖，草莓派就烤好了',
   },
   {
-    id: 245, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'egg', 'dog', 'moodeng', 'piggy'],
-    goal: { type: 'mix', jam: true, clear: ['lantern'] }, stars: [15000, 30000, 45000],
+    id: 245, rows: 9, cols: 7, moves: 32, kinds: ['sloth', 'egg', 'dog', 'moodeng', 'piggy'],
+    goal: { type: 'mix', jam: true, clear: ['lantern'] }, stars: [35000, 70000, 105000],
     mask: BERRYFIELD, jelly: null,
     seed: 24521,
     obstacles: [
@@ -8395,10 +8395,10 @@ const MORE_LEVELS = [
     hint: '王關！果醬抹滿草莓田，點亮四角的燈籠',
   },
   {
-    id: 246, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
-    goal: { type: 'collect', items: { dog: 55 } }, stars: [15000, 30000, 45000],
+    id: 246, rows: 9, cols: 7, moves: 22, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
+    goal: { type: 'collect', items: { dog: 55 } }, stars: [16000, 32000, 48000],
     mask: BARN, jelly: null,
-    seed: 24621,
+    seed: 24624,
     obstacles: [
       '.......',
       '.......',
@@ -8414,8 +8414,8 @@ const MORE_LEVELS = [
     hint: '乾草一直掉下來，收集皮蛋',
   },
   {
-    id: 247, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'egg', 'sloth', 'snoopy'],
-    goal: { type: 'jelly' }, stars: [15000, 30000, 45000],
+    id: 247, rows: 9, cols: 7, moves: 10, kinds: ['dog', 'egg', 'sloth', 'snoopy'],
+    goal: { type: 'jelly' }, stars: [14000, 28000, 42000],
     mask: COW, jelly: [
       '.......',
       '.......',
@@ -8427,22 +8427,22 @@ const MORE_LEVELS = [
       '.......',
       '.......',
     ],
-    seed: 24721,
+    seed: 24725,
     hint: '乳牛身上的斑點都是果凍',
   },
   {
-    id: 248, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko'],
-    goal: { type: 'order', orders: { stripe: 4 } }, stars: [15000, 30000, 45000],
+    id: 248, rows: 9, cols: 7, moves: 14, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko'],
+    goal: { type: 'order', orders: { stripe: 4 } }, stars: [12000, 24000, 36000],
     mask: TRACTOR, jelly: null,
     seed: 24821,
     belts: [[[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6]]],
     hint: '輸送帶一直轉，做出四個條紋方塊',
   },
   {
-    id: 249, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'piggy'],
-    goal: { type: 'clear', what: ['egg'] }, stars: [15000, 30000, 45000],
+    id: 249, rows: 9, cols: 7, moves: 10, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'clear', what: ['egg'] }, stars: [12000, 24000, 36000],
     mask: COOP, jelly: null,
-    seed: 24921,
+    seed: 24928,
     obstacles: [
       '.......',
       '.......',
@@ -8457,10 +8457,10 @@ const MORE_LEVELS = [
     hint: '雞舍裡的驚喜蛋，旁邊消三次就孵出來',
   },
   {
-    id: 250, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
-    goal: { type: 'mix', jam: true, clear: ['egg'] }, stars: [15000, 30000, 45000],
+    id: 250, rows: 9, cols: 7, moves: 16, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
+    goal: { type: 'mix', jam: true, clear: ['egg'] }, stars: [28000, 56000, 84000],
     mask: WINDMILL, jelly: null,
-    seed: 25021,
+    seed: 25026,
     obstacles: [
       '...U...',
       '.......',
@@ -8486,10 +8486,10 @@ const MORE_LEVELS = [
     hint: '王關！果醬抹滿風車，也打開驚喜蛋',
   },
   {
-    id: 251, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'snoopy'],
-    goal: { type: 'clear', what: ['cake'] }, stars: [15000, 30000, 45000],
+    id: 251, rows: 9, cols: 7, moves: 10, kinds: ['sloth', 'dog', 'egg', 'snoopy'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [10000, 20000, 30000],
     mask: PARTYHAT, jelly: null,
-    seed: 25121,
+    seed: 25127,
     obstacles: [
       '.......',
       '.......',
@@ -8504,8 +8504,8 @@ const MORE_LEVELS = [
     hint: '新機關！蛋糕旁邊配對，八片吃光就炸開',
   },
   {
-    id: 252, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'piggy', 'moodeng'],
-    goal: { type: 'jelly' }, stars: [15000, 30000, 45000],
+    id: 252, rows: 9, cols: 7, moves: 12, kinds: ['egg', 'sloth', 'dog', 'piggy', 'moodeng'],
+    goal: { type: 'jelly' }, stars: [22000, 44000, 66000],
     mask: GIFTPILE, jelly: [
       '.......',
       '.11111.',
@@ -8532,10 +8532,10 @@ const MORE_LEVELS = [
     hint: '炸開蛋糕，果凍一次清一大片',
   },
   {
-    id: 253, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'nyanko'],
-    goal: { type: 'clear', what: ['cake'] }, stars: [15000, 30000, 45000],
+    id: 253, rows: 9, cols: 7, moves: 27, kinds: ['dog', 'sloth', 'egg', 'nyanko'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [17000, 34000, 51000],
     mask: BALLOONS, jelly: null,
-    seed: 25321,
+    seed: 25326,
     obstacles: [
       '.......',
       '.......',
@@ -8551,10 +8551,10 @@ const MORE_LEVELS = [
     hint: '兩個蛋糕，炸開一個另一個也會少好幾片',
   },
   {
-    id: 254, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko', 'moodeng'],
-    goal: { type: 'collect', items: { sloth: 45, dog: 45 } }, stars: [15000, 30000, 45000],
+    id: 254, rows: 9, cols: 7, moves: 40, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko', 'moodeng'],
+    goal: { type: 'collect', items: { sloth: 45, dog: 45 } }, stars: [16000, 32000, 48000],
     mask: CANDLES, jelly: null,
-    seed: 25421,
+    seed: 25427,
     obstacles: [
       '.......',
       '.......',
@@ -8569,10 +8569,10 @@ const MORE_LEVELS = [
     hint: '六種玩偶好難配，禮物裡有彩色炸彈',
   },
   {
-    id: 255, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'egg', 'dog', 'piggy', 'snoopy'],
-    goal: { type: 'mix', jam: true, clear: ['cake'] }, stars: [15000, 30000, 45000],
+    id: 255, rows: 9, cols: 7, moves: 11, kinds: ['sloth', 'egg', 'dog', 'piggy', 'snoopy'],
+    goal: { type: 'mix', jam: true, clear: ['cake'] }, stars: [26000, 52000, 78000],
     mask: BIGCAKE, jelly: null,
-    seed: 25521,
+    seed: 25525,
     obstacles: [
       '.......',
       '.......',
@@ -8599,8 +8599,8 @@ const MORE_LEVELS = [
     hint: '王關！果醬蛋糕炸開，整個盤面都抹上',
   },
   {
-    id: 256, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
-    goal: { type: 'jelly' }, stars: [15000, 30000, 45000],
+    id: 256, rows: 9, cols: 7, moves: 17, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [19000, 38000, 57000],
     mask: WAND, jelly: [
       '2222...',
       '1111...',
@@ -8612,14 +8612,14 @@ const MORE_LEVELS = [
       '....111',
       '....111',
     ],
-    seed: 25621,
+    seed: 25626,
     hint: '魔杖上都是果凍，從星星一路清下來',
   },
   {
-    id: 257, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'dog', 'sloth', 'moodeng'],
-    goal: { type: 'clear', what: ['shell'] }, stars: [15000, 30000, 45000],
+    id: 257, rows: 9, cols: 7, moves: 16, kinds: ['egg', 'dog', 'sloth', 'moodeng'],
+    goal: { type: 'clear', what: ['shell'] }, stars: [16000, 32000, 48000],
     mask: POTION, jelly: null,
-    seed: 25721,
+    seed: 25722,
     obstacles: [
       '.......',
       '.......',
@@ -8634,8 +8634,8 @@ const MORE_LEVELS = [
     hint: '瓶底的硬殼要用特效打，保鮮膜裡就有',
   },
   {
-    id: 258, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'snoopy'],
-    goal: { type: 'dino', count: 2 }, stars: [15000, 30000, 45000],
+    id: 258, rows: 9, cols: 7, moves: 17, kinds: ['sloth', 'dog', 'egg', 'snoopy'],
+    goal: { type: 'dino', count: 2 }, stars: [12000, 24000, 36000],
     mask: WIZHAT, jelly: null,
     seed: 25821,
     obstacles: [
@@ -8654,8 +8654,8 @@ const MORE_LEVELS = [
     hint: '龍龍從帽子掉進魔法門，從帽沿出來',
   },
   {
-    id: 259, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'piggy', 'nyanko'],
-    goal: { type: 'order', orders: { combo: 2 } }, stars: [15000, 30000, 45000],
+    id: 259, rows: 9, cols: 7, moves: 40, kinds: ['dog', 'sloth', 'egg', 'piggy', 'nyanko'],
+    goal: { type: 'order', orders: { combo: 2 } }, stars: [37000, 74000, 111000],
     mask: BROOM, jelly: null,
     seed: 25921,
     obstacles: [
@@ -8673,10 +8673,10 @@ const MORE_LEVELS = [
     hint: '兩個特殊方塊換在一起，打出兩次組合',
   },
   {
-    id: 260, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'moodeng'],
-    goal: { type: 'mix', clear: ['cake', 'shell'] }, stars: [15000, 30000, 45000],
+    id: 260, rows: 9, cols: 7, moves: 20, kinds: ['sloth', 'dog', 'egg', 'moodeng'],
+    goal: { type: 'mix', clear: ['cake', 'shell'] }, stars: [17000, 34000, 51000],
     mask: SPELLBOOK, jelly: null,
-    seed: 26021,
+    seed: 26026,
     obstacles: [
       '.......',
       '.......',
@@ -8691,18 +8691,18 @@ const MORE_LEVELS = [
     hint: '王關！炸開兩個蛋糕，打破書底的硬殼',
   },
   {
-    id: 261, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'piggy'],
-    goal: { type: 'collect', items: { egg: 50 } }, stars: [15000, 30000, 45000],
+    id: 261, rows: 9, cols: 7, moves: 16, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'collect', items: { egg: 50 } }, stars: [11000, 22000, 33000],
     mask: PIRATESHIP, jelly: null,
-    seed: 26121,
+    seed: 26123,
     belts: [[[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6]]],
     hint: '海浪把船上的玩偶推來推去',
   },
   {
-    id: 262, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
-    goal: { type: 'clear', what: ['gate'] }, stars: [15000, 30000, 45000],
+    id: 262, rows: 9, cols: 7, moves: 10, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
+    goal: { type: 'clear', what: ['gate'] }, stars: [7000, 14000, 21000],
     mask: TREASUREMAP, jelly: null,
-    seed: 26221,
+    seed: 26225,
     obstacles: [
       '.......',
       '.......',
@@ -8718,10 +8718,10 @@ const MORE_LEVELS = [
     hint: '消掉帶車票的玩偶，打開地圖中間的票閘',
   },
   {
-    id: 263, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
-    goal: { type: 'jam' }, stars: [15000, 30000, 45000],
+    id: 263, rows: 9, cols: 7, moves: 16, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'jam' }, stars: [24000, 48000, 72000],
     mask: PARROT, jelly: null,
-    seed: 26321,
+    seed: 26324,
     obstacles: [
       '.......',
       '.......',
@@ -8748,10 +8748,10 @@ const MORE_LEVELS = [
     hint: '鸚鵡的嘴巴沾了果醬，抹滿整隻鸚鵡',
   },
   {
-    id: 264, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'piggy', 'moodeng'],
-    goal: { type: 'order', orders: { stripe: 3, wrap: 2 } }, stars: [15000, 30000, 45000],
+    id: 264, rows: 9, cols: 7, moves: 29, kinds: ['dog', 'sloth', 'egg', 'piggy', 'moodeng'],
+    goal: { type: 'order', orders: { stripe: 3, wrap: 2 } }, stars: [21000, 42000, 63000],
     mask: CANNON, jelly: null,
-    seed: 26421,
+    seed: 26424,
     obstacles: [
       '.......',
       '.......',
@@ -8766,10 +8766,10 @@ const MORE_LEVELS = [
     hint: '大砲裝滿條紋和包裝糖，準備發射',
   },
   {
-    id: 265, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'moodeng'],
-    goal: { type: 'mix', dinos: 3, clear: ['lantern'] }, stars: [15000, 30000, 45000],
+    id: 265, rows: 9, cols: 7, moves: 14, kinds: ['sloth', 'dog', 'egg', 'moodeng'],
+    goal: { type: 'mix', dinos: 3, clear: ['lantern'] }, stars: [31000, 62000, 93000],
     mask: TREASURE, jelly: null,
-    seed: 26521,
+    seed: 26522,
     obstacles: [
       '...D...',
       'm.....m',
@@ -8785,10 +8785,10 @@ const MORE_LEVELS = [
     hint: '王關！把龍龍救出寶箱，也點亮燈籠',
   },
   {
-    id: 266, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
-    goal: { type: 'clear', what: ['cake'] }, stars: [15000, 30000, 45000],
+    id: 266, rows: 9, cols: 7, moves: 10, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [6000, 12000, 18000],
     mask: BANANA, jelly: null,
-    seed: 26621,
+    seed: 26627,
     obstacles: [
       '.......',
       '.......',
@@ -8804,10 +8804,10 @@ const MORE_LEVELS = [
     hint: '香蕉上放了蛋糕，小心甘草掉下來',
   },
   {
-    id: 267, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'piggy'],
-    goal: { type: 'clear', what: ['cage'] }, stars: [15000, 30000, 45000],
+    id: 267, rows: 9, cols: 7, moves: 32, kinds: ['dog', 'sloth', 'egg', 'piggy'],
+    goal: { type: 'clear', what: ['cage'] }, stars: [20000, 40000, 60000],
     mask: VINES, jelly: null,
-    seed: 26721,
+    seed: 26726,
     obstacles: [
       '.......',
       '.......',
@@ -8822,8 +8822,8 @@ const MORE_LEVELS = [
     hint: '藤蔓纏住了玩偶，同色配對解開',
   },
   {
-    id: 268, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
-    goal: { type: 'jelly' }, stars: [15000, 30000, 45000],
+    id: 268, rows: 9, cols: 7, moves: 12, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [16000, 32000, 48000],
     mask: MONKEY, jelly: [
       '.......',
       '.......',
@@ -8835,7 +8835,7 @@ const MORE_LEVELS = [
       '.11111.',
       '..111..',
     ],
-    seed: 26821,
+    seed: 26825,
     obstacles: [
       '.......',
       '.......',
@@ -8851,10 +8851,10 @@ const MORE_LEVELS = [
     hint: '蜂蜜罐裝滿會爆開，幫忙清果凍',
   },
   {
-    id: 269, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'snoopy'],
-    goal: { type: 'clear', what: ['frost'] }, stars: [15000, 30000, 45000],
+    id: 269, rows: 9, cols: 7, moves: 14, kinds: ['egg', 'sloth', 'dog', 'snoopy'],
+    goal: { type: 'clear', what: ['frost'] }, stars: [13000, 26000, 39000],
     mask: TEMPLE, jelly: null,
-    seed: 26921,
+    seed: 26928,
     obstacles: [
       '.......',
       '.......',
@@ -8870,10 +8870,10 @@ const MORE_LEVELS = [
     hint: '神殿的糖霜一層一層，往下挖',
   },
   {
-    id: 270, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy', 'moodeng'],
-    goal: { type: 'mix', items: { sloth: 60 }, clear: ['cake'] }, stars: [15000, 30000, 45000],
+    id: 270, rows: 9, cols: 7, moves: 33, kinds: ['sloth', 'dog', 'egg', 'piggy', 'moodeng'],
+    goal: { type: 'mix', items: { sloth: 60 }, clear: ['cake'] }, stars: [17000, 34000, 51000],
     mask: WATERFALL, jelly: null,
-    seed: 27021,
+    seed: 27022,
     obstacles: [
       '.......',
       '.......',
@@ -8889,17 +8889,17 @@ const MORE_LEVELS = [
     hint: '王關！瀑布底下有蛋糕，也收集薯餅',
   },
   {
-    id: 271, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy'],
-    goal: { type: 'order', orders: { bomb: 2 } }, stars: [15000, 30000, 45000],
+    id: 271, rows: 9, cols: 7, moves: 23, kinds: ['sloth', 'dog', 'egg', 'piggy'],
+    goal: { type: 'order', orders: { bomb: 2 } }, stars: [24000, 48000, 72000],
     mask: PYRAMID, jelly: null,
-    seed: 27121,
+    seed: 27124,
     hint: '五個連一排，做出兩個彩色炸彈',
   },
   {
-    id: 272, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'piggy'],
-    goal: { type: 'jam' }, stars: [15000, 30000, 45000],
+    id: 272, rows: 9, cols: 7, moves: 19, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'jam' }, stars: [28000, 56000, 84000],
     mask: CAMEL, jelly: null,
-    seed: 27221,
+    seed: 27227,
     jam: [
       '.......',
       '.**.**.',
@@ -8914,8 +8914,8 @@ const MORE_LEVELS = [
     hint: '駝峰沾了果醬，一路抹到腳',
   },
   {
-    id: 273, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'nyanko'],
-    goal: { type: 'jelly' }, stars: [15000, 30000, 45000],
+    id: 273, rows: 9, cols: 7, moves: 27, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [22000, 44000, 66000],
     mask: OASIS, jelly: [
       '.......',
       '.......',
@@ -8927,13 +8927,13 @@ const MORE_LEVELS = [
       '111.111',
       '111.111',
     ],
-    seed: 27321,
+    seed: 27325,
     portals: [[2, 2, 5, 2], [2, 3, 5, 3], [2, 4, 5, 4]],
     hint: '水從傳送門流下去，清掉綠洲的果凍',
   },
   {
-    id: 274, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'moodeng', 'snoopy'],
-    goal: { type: 'clear', what: ['shell'] }, stars: [15000, 30000, 45000],
+    id: 274, rows: 9, cols: 7, moves: 28, kinds: ['dog', 'sloth', 'egg', 'moodeng', 'snoopy'],
+    goal: { type: 'clear', what: ['shell'] }, stars: [19000, 38000, 57000],
     mask: SPHINX, jelly: null,
     seed: 27421,
     obstacles: [
@@ -8952,10 +8952,10 @@ const MORE_LEVELS = [
     hint: '鬧鐘響之前，用特效打破硬殼',
   },
   {
-    id: 275, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
-    goal: { type: 'mix', dinos: 2, bakes: 2 }, stars: [15000, 30000, 45000],
+    id: 275, rows: 9, cols: 7, moves: 12, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
+    goal: { type: 'mix', dinos: 3, bakes: 3 }, stars: [26000, 52000, 78000],
     mask: SANDCASTLE, jelly: null,
-    seed: 27521,
+    seed: 27527,
     obstacles: [
       '.......',
       '...D...',
@@ -8968,11 +8968,11 @@ const MORE_LEVELS = [
       '.......',
     ],
     dinos: { onBoard: 1, rate: 0.35 },
-    hint: '王關！烤兩盤點心，也帶龍龍出城堡',
+    hint: '王關！烤三盤點心，也帶三隻龍龍出城堡',
   },
   {
-    id: 276, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'egg', 'sloth', 'piggy'],
-    goal: { type: 'jelly' }, stars: [15000, 30000, 45000],
+    id: 276, rows: 9, cols: 7, moves: 22, kinds: ['dog', 'egg', 'sloth', 'piggy'],
+    goal: { type: 'jelly' }, stars: [23000, 46000, 69000],
     mask: SWIMRING, jelly: [
       '.......',
       '.11111.',
@@ -8984,14 +8984,14 @@ const MORE_LEVELS = [
       '.11111.',
       '.......',
     ],
-    seed: 27621,
+    seed: 27623,
     hint: '泳圈上的果凍，有的有兩層',
   },
   {
-    id: 277, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
-    goal: { type: 'clear', what: ['cake'] }, stars: [15000, 30000, 45000],
+    id: 277, rows: 9, cols: 7, moves: 10, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [9000, 18000, 27000],
     mask: WATERSLIDE, jelly: null,
-    seed: 27721,
+    seed: 27723,
     obstacles: [
       '.......',
       '.......',
@@ -9006,10 +9006,10 @@ const MORE_LEVELS = [
     hint: '滑水道上有蛋糕，包裝糖一炸少好幾片',
   },
   {
-    id: 278, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'snoopy'],
-    goal: { type: 'jam' }, stars: [15000, 30000, 45000],
+    id: 278, rows: 9, cols: 7, moves: 20, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'snoopy'],
+    goal: { type: 'jam' }, stars: [38000, 76000, 114000],
     mask: WAVEPOOL, jelly: null,
-    seed: 27821,
+    seed: 27827,
     jam: [
       '.......',
       '.......',
@@ -9025,10 +9025,10 @@ const MORE_LEVELS = [
     hint: '浪一直推，把果醬抹滿泳池',
   },
   {
-    id: 279, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'piggy'],
-    goal: { type: 'dino', count: 3 }, stars: [15000, 30000, 45000],
+    id: 279, rows: 9, cols: 7, moves: 18, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'dino', count: 3 }, stars: [18000, 36000, 54000],
     mask: DIVING, jelly: null,
-    seed: 27921,
+    seed: 27922,
     obstacles: [
       '.D.....',
       '.......',
@@ -9045,7 +9045,7 @@ const MORE_LEVELS = [
   },
   {
     id: 280, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko'],
-    goal: { type: 'mix', jelly: true, clear: ['balloon'] }, stars: [15000, 30000, 45000],
+    goal: { type: 'mix', jelly: true, clear: ['balloon'] }, stars: [16000, 32000, 48000],
     mask: WATERCASTLE, jelly: [
       '.......',
       '.......',
@@ -9057,7 +9057,7 @@ const MORE_LEVELS = [
       '1111111',
       '.......',
     ],
-    seed: 28021,
+    seed: 28025,
     obstacles: [
       '.......',
       '.......',
@@ -9072,17 +9072,17 @@ const MORE_LEVELS = [
     hint: '王關！放走熱氣球，也清掉果凍',
   },
   {
-    id: 281, rows: 9, cols: 7, moves: 15, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
-    goal: { type: 'order', orders: { fish: 4 } }, stars: [15000, 30000, 45000],
+    id: 281, rows: 9, cols: 7, moves: 14, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
+    goal: { type: 'order', orders: { fish: 4 } }, stars: [13000, 26000, 39000],
     mask: JOYSTICK, jelly: null,
-    seed: 28121,
+    seed: 28124,
     hint: '四顆排成田字，做出四隻飛天玩偶',
   },
   {
-    id: 282, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'piggy'],
-    goal: { type: 'clear', what: ['lantern'] }, stars: [15000, 30000, 45000],
+    id: 282, rows: 9, cols: 7, moves: 25, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'piggy'],
+    goal: { type: 'mix', clear: ['lantern', 'shell'] }, stars: [15000, 30000, 45000],
     mask: PINBALL, jelly: null,
-    seed: 28221,
+    seed: 28232,
     obstacles: [
       '.m...m.',
       '.......',
@@ -9090,19 +9090,19 @@ const MORE_LEVELS = [
       'o.....o',
       '.......',
       '.......',
-      '.......',
-      '.......',
       'n.....n',
+      'X.....X',
+      'Y.....Y',
     ],
     belts: [[[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6]]],
     hard: true,
-    hint: '彈珠台上有三串燈籠，全部點亮',
+    hint: '點亮三串燈籠，也用特效打破下面的硬殼',
   },
   {
-    id: 283, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
-    goal: { type: 'mix', clear: ['cake', 'gate'] }, stars: [15000, 30000, 45000],
+    id: 283, rows: 9, cols: 7, moves: 10, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
+    goal: { type: 'mix', clear: ['cake', 'gate'] }, stars: [13000, 26000, 39000],
     mask: COINPUSHER, jelly: null,
-    seed: 28321,
+    seed: 28333,
     obstacles: [
       '.......',
       '.......',
@@ -9112,14 +9112,15 @@ const MORE_LEVELS = [
       '.......',
       '.......',
       '..ZZ...',
-      'G.ZZ.G.',
+      'Q.ZZ.Q.',
     ],
     tickets: { rate: 0.1, max: 3 },
+    cake: { hp: 10 },
     hint: '車票飛去票閘，也要炸開蛋糕',
   },
   {
-    id: 284, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy'],
-    goal: { type: 'jam' }, stars: [15000, 30000, 45000],
+    id: 284, rows: 9, cols: 7, moves: 23, kinds: ['sloth', 'dog', 'egg', 'piggy'],
+    goal: { type: 'jam' }, stars: [27000, 54000, 81000],
     mask: RACING, jelly: null,
     seed: 28421,
     jam: [
@@ -9137,10 +9138,10 @@ const MORE_LEVELS = [
     hint: '賽道一直轉，把果醬抹滿整條賽道',
   },
   {
-    id: 285, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy', 'snoopy'],
-    goal: { type: 'mix', jam: true, clear: ['cake'] }, stars: [15000, 30000, 45000],
+    id: 285, rows: 9, cols: 7, moves: 19, kinds: ['sloth', 'dog', 'egg', 'piggy', 'snoopy'],
+    goal: { type: 'mix', jam: true, clear: ['cake'] }, stars: [35000, 70000, 105000],
     mask: ARCADE, jelly: null,
-    seed: 28521,
+    seed: 28523,
     obstacles: [
       '.......',
       '.......',
