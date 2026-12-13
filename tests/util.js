@@ -65,19 +65,20 @@ export const pieceStr = p => (p ? `${p.id}:${p.kind}:${p.special}${p.block ? ':'
 export const boardStr = b => b.map(row => row.map(pieceStr).join(' ')).join('\n');
 export const sameBoard = (a, b) => boardStr(a) === boardStr(b);
 const BLOCK_CH = { dino: 'D', frost: 'F', choco: 'C', licorice: 'S', alarm: 'A', shell: 'X', pot: 'P',
-  gate: 'G', balloon: 'O', jar: 'J', surprise: 'U', lantern: 'L', oven: 'K' };
+  gate: 'G', balloon: 'O', jar: 'J', surprise: 'U', lantern: 'L', oven: 'K', cake: 'Z' };
 export const kindStr = b => b.map(row => row.map(p => (!p ? '.' : p.block ? BLOCK_CH[p.block] + (p.block === 'frost' || p.block === 'shell' ? p.hp : ' ') : p.special === 'bomb' ? 'B' : p.kind + (p.special === 'none' ? ' ' : p.special[0]))).join('')).join('\n');
 // pieces that never move: frosting, chocolate, shells, anything in a cage
-const FIXED = new Set(['frost', 'choco', 'shell', 'gate', 'jar', 'surprise', 'lantern', 'oven']);
+const FIXED = new Set(['frost', 'choco', 'shell', 'gate', 'jar', 'surprise', 'lantern', 'oven', 'cake']);
 export const isFixed = (p, locked) => !!locked || (!!p && FIXED.has(p.block));
 
 const fail = msg => { throw new Error(msg); };
 const copyBoard = b => b.map(row => row.map(p => (p ? { ...p } : null)));
 
 // Apply events to `board0` the way a renderer would, checking each step against ev.board/ev.jelly.
-export function replayEvents(board0, jelly0, events, lock0 = null) {
+export function replayEvents(board0, jelly0, events, lock0 = null, jam0 = null) {
   const g = copyBoard(board0);
   const j = jelly0.map(r => r.slice());
+  const jm = jam0 ? jam0.map(r => r.slice()) : null;
   const R = g.length, C = g[0].length;
   const L = lock0 ? lock0.map(r => r.slice()) : g.map(r => r.map(() => 0));
   const at = (p, what) => {
@@ -110,7 +111,7 @@ export function replayEvents(board0, jelly0, events, lock0 = null) {
         const cur = g[x.r][x.c];
         // an oven gains a fire (back to 0 when it bakes); gates and honey jars can take several in one step
         const okLeft = !cur ? false : x.block === 'oven' ? x.left === (cur.hp + 1) % 3
-          : x.block === 'gate' || x.block === 'jar' ? x.left < cur.hp && x.left >= 1 : x.left === cur.hp - 1 && x.left >= 1;
+          : x.block === 'gate' || x.block === 'jar' || x.block === 'cake' ? x.left < cur.hp && x.left >= 1 : x.left === cur.hp - 1 && x.left >= 1;
         if (!cur || cur.block !== x.block || !okLeft) fail(`${where}: blocker hit ${JSON.stringify(x)} on ${pieceStr(cur)}`);
         g[x.r][x.c] = { ...cur, hp: x.left };
       }
@@ -123,6 +124,12 @@ export function replayEvents(board0, jelly0, events, lock0 = null) {
         g[x.r][x.c] = null;
       }
       for (const x of e.jellyHits) { at(x, where); j[x.r][x.c] = x.left; }
+      for (const x of e.jamHits || []) {
+        at(x, where);
+        if (!jm) fail(`${where}: jamHits on a level without jam`);
+        if (jm[x.r][x.c]) fail(`${where}: jam spread twice to ${x.r},${x.c}`);
+        jm[x.r][x.c] = 1;
+      }
       for (const x of e.created) {
         at(x, where);
         const cur = g[x.r][x.c];
@@ -231,8 +238,17 @@ export function replayEvents(board0, jelly0, events, lock0 = null) {
     if (e.lock && JSON.stringify(L) !== JSON.stringify(e.lock)) fail(`${where}: replayed cages differ from ev.lock`);
     if (!sameBoard(g, e.board)) fail(`${where}: replayed board differs from ev.board\nreplayed:\n${boardStr(g)}\nev.board:\n${boardStr(e.board)}`);
     if (JSON.stringify(j) !== JSON.stringify(e.jelly)) fail(`${where}: replayed jelly differs from ev.jelly`);
+    if (jm && JSON.stringify(jm) !== JSON.stringify(e.jam)) fail(`${where}: replayed jam differs from ev.jam`);
+    // a cake bomb's four parts always have the same hp and stay a 2×2 block
+    const cakes = new Map();
+    g.forEach((row, r) => row.forEach((p, c) => { if (p && p.block === 'cake') { if (!cakes.has(p.ck)) cakes.set(p.ck, []); cakes.get(p.ck).push({ r, c, p }); } }));
+    for (const [ck, parts] of cakes) {
+      const tl = parts.reduce((m, x) => (x.r < m.r || (x.r === m.r && x.c < m.c) ? x : m), parts[0]);
+      if (parts.length !== 4 || parts.some(x => x.p.hp !== tl.p.hp || x.r - tl.r > 1 || x.c - tl.c > 1 || x.p.part !== (x.r - tl.r) * 2 + (x.c - tl.c)))
+        fail(`${where}: cake ${ck} broken ${JSON.stringify(parts.map(x => [x.r, x.c, x.p.hp, x.p.part]))}`);
+    }
   });
-  return { board: g, jelly: j, lock: L };
+  return { board: g, jelly: j, lock: L, jam: jm };
 }
 
 // a fall path: from → … → to, every step either straight down the same column, one cell diagonally down,
@@ -365,7 +381,7 @@ export function checkResult(engine, before, res, ctx, { sugar = false } = {}) {
       for (const g of e.groups) if (!SHAPES.has(g.shape) || !g.cells.length || typeof g.kind !== 'number') fail('bad group');
       for (const f of e.effects) {
         const okFx = (f.fx === 'line' && (f.dir === 'h' || f.dir === 'v')) || (f.fx === 'blast' && f.radius >= 1) ||
-          (f.fx === 'bomb' && Array.isArray(f.targets)) || f.fx === 'board' ||
+          (f.fx === 'bomb' && Array.isArray(f.targets)) || f.fx === 'board' || f.fx === 'cake' ||
           (f.fx === 'fish' && f.to && Number.isInteger(f.to.r) && Number.isInteger(f.to.c) && [null, 'h', 'v', 'wrap'].includes(f.carry)) ||
           (f.fx === 'ticket' && f.to && Number.isInteger(f.to.r) && Number.isInteger(f.to.c));
         if (!okFx) fail(`bad effect ${JSON.stringify(f)}`);
@@ -403,7 +419,7 @@ export function checkResult(engine, before, res, ctx, { sugar = false } = {}) {
   }
   if (gainedSum !== res.gained) fail(`gained ${res.gained} != sum of event gains ${gainedSum}`);
   // replay
-  const rep = replayEvents(before.grid, before.jelly, evs, before.lock);
+  const rep = replayEvents(before.grid, before.jelly, evs, before.lock, before.jam);
   if (!sameBoard(rep.board, after.grid)) fail('replay does not reach the final board');
   if (after.lock && JSON.stringify(rep.lock) !== JSON.stringify(after.lock)) fail('replay does not reach the final cages');
   if (JSON.stringify(rep.jelly) !== JSON.stringify(after.jelly)) fail('replay does not reach the final jelly');
@@ -427,6 +443,16 @@ export function checkResult(engine, before, res, ctx, { sugar = false } = {}) {
   if (st.specialsMade !== ctx.specialsMade) fail(`specialsMade ${st.specialsMade} != ${ctx.specialsMade}`);
   const jl = after.jelly.reduce((s, row) => s + row.reduce((a, b) => a + b, 0), 0);
   if (st.jellyLeft !== jl) fail(`jellyLeft ${st.jellyLeft} != ${jl}`);
+  if (after.jam) {
+    let n = 0;
+    after.jam.forEach((row, r) => row.forEach((v, c) => { if (mask[r][c] && !v) n++; }));
+    if (st.jamLeft !== n) fail(`jamLeft ${st.jamLeft} != ${n}`);
+  }
+  if (st.cakeLeft !== undefined) {
+    const cks = new Set();
+    for (const row of after.grid) for (const p of row) if (p && p.block === 'cake') cks.add(p.ck);
+    if (st.cakeLeft !== cks.size) fail(`cakeLeft ${st.cakeLeft} != ${cks.size}`);
+  }
   if (st.frostLeft !== undefined) {
     const cnt = { frost: 0, choco: 0, licorice: 0, dino: 0, alarm: 0, shell: 0 };
     for (const row of after.grid) for (const p of row) if (p && p.block) cnt[p.block] += p.block === 'frost' || p.block === 'shell' ? p.hp : 1;

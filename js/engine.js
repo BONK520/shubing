@@ -136,8 +136,19 @@
 //   Obstacle 'K' = an oven (block 'oven', kind -15, hp = fire 0–2, option `oven: { fire }` to start with). Never moves, never removed; a match next to it
 //   or an effect adds 1 fire (blockerHits with left = new fire, once per step); the third fire bakes: fire back to 0
 //   and a cross (row + column) goes off from the oven.
-//   counts().prog / stats.prog = { gatesOpened, balloonsOut, jarsFilled, eggsHatched, lanternsLit, bakes };
-//   stats also gateLeft, balloonLeft, jarLeft, eggLeft, lanternLeft (strings), ovenCount, ticketsOnBoard.
+//   counts().prog / stats.prog = { gatesOpened, balloonsOut, jarsFilled, eggsHatched, lanternsLit, bakes, cakesBlown };
+//   stats also gateLeft, balloonLeft, jarLeft, eggLeft, lanternLeft (strings), ovenCount, ticketsOnBoard, cakeLeft.
+//   ---- 第241關起（2026-12，Candy Crush 的 Cake Bomb 和 Jam）----
+//   Obstacle 'Z' (four of them in a 2×2 block) = a cake bomb (block 'cake', kind -16, hp = slices left, option
+//   `cake: { hp = 8 }`; every part carries ck = the cake's id and part = 0 top-left / 1 top-right / 2 bottom-left /
+//   3 bottom-right, and all four always have the same hp). Never moves. Each of its four cells takes one slice per step
+//   (a match next to it or an effect on it); every part shows up in blockerHits with the new hp. At 0 all four parts
+//   are removed and it blows up: effect { fx: 'cake', r, c (top-left) } and EVERY cell of the board is hit once
+//   (pieces removed, blockers lose a layer, specials fire). prog.cakesBlown counts them.
+//   Option `jam: [rowStrings]` = jam (a layer like jelly, any character but '.' / '0' = jam). A match group with a jam
+//   cell spreads jam to all its cells; a special that fires from a jam cell (and a combo with a swapped piece on jam)
+//   spreads jam to every cell it hits. Each newly covered cell scores SCORE.jam; clear `jamHits` [{ r, c }], every
+//   event carries `jam` (0/1 per cell) when the level has jam; stats.jamLeft = cells still without jam.
 //
 // TEST-ONLY option `layout` (not part of the game API): createEngine({ kinds, layout: [rowStrings] }).
 //   Each row is a list of tokens, spaces optional:  "0 1 2h 3v 4w B . ?"  ==  "012h3v4wB.?"
@@ -153,6 +164,7 @@ export const SCORE = Object.freeze({
   squareExtra: 60,   // a 2×2 square that adds cells to a line group, × cascade multiplier
   effect: 60,        // each piece removed by a special effect / combo, × cascade multiplier
   jelly: 1000,       // each jelly layer
+  jam: 1000,         // each cell newly covered with jam
   sugarMove: 3000,   // each move left in sugarCrush
 });
 const SHAPE_POINTS = SCORE.match;
@@ -193,6 +205,7 @@ const cp = p => {
   const o = p.block ? { id: p.id, kind: p.kind, special: p.special, block: p.block, hp: p.hp } : { id: p.id, kind: p.kind, special: p.special };
   if (p.tk) o.tk = 1;                       // 車票（第131關起）
   if (p.jk !== undefined) o.jk = p.jk;      // 蜂蜜罐要的玩偶
+  if (p.ck !== undefined) { o.ck = p.ck; o.part = p.part; }   // 蛋糕炸彈：哪一個蛋糕、哪一角
   return o;
 };
 const isSpecial = p => !!p && !p.block && p.special !== NONE;
@@ -200,9 +213,10 @@ const isSpecial = p => !!p && !p.block && p.special !== NONE;
 const isComboPair = (p, q) => !p.block && !q.block && ((isSpecial(p) && isSpecial(q)) || p.special === 'bomb' || q.special === 'bomb');
 const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 const BLOCK_KIND = { dino: -3, frost: -4, choco: -5, licorice: -6, alarm: -7, shell: -8, pot: -9,
-  gate: -10, balloon: -11, jar: -12, surprise: -13, lantern: -14, oven: -15 };
-// 第131關起的固定方塊（不會動、不會掉）：票閘、蜂蜜罐、驚喜蛋、燈籠、烤箱
-const FIXED_NEW = new Set(['gate', 'jar', 'surprise', 'lantern', 'oven']);
+  gate: -10, balloon: -11, jar: -12, surprise: -13, lantern: -14, oven: -15, cake: -16 };
+// 第131關起的固定方塊（不會動、不會掉）：票閘、蜂蜜罐、驚喜蛋、燈籠、烤箱；第241關起：蛋糕炸彈
+const FIXED_NEW = new Set(['gate', 'jar', 'surprise', 'lantern', 'oven', 'cake']);
+const JAM_POINTS = SCORE.jam;
 // 打不壞的：龍龍、巧克力壺、票閘（只吃車票）、熱氣球（只會往上飄）、蜂蜜罐（只吃同種玩偶）
 const IMMUNE = new Set(['dino', 'pot', 'gate', 'balloon', 'jar']);
 const HATCH = ['h', 'v', 'wrap', 'fish'];   // what a surprise egg hatches into
@@ -238,8 +252,13 @@ export function createEngine(opts = {}) {
   // starting hp for eggs (1–3) and starting fire for ovens (0–2); the tutorial demos use these to show a hatch / bake in two steps
   const eggHp = opts.egg && opts.egg.hp >= 1 && opts.egg.hp <= 3 ? opts.egg.hp | 0 : 3;
   const ovenFire = opts.oven && opts.oven.fire >= 0 && opts.oven.fire <= 2 ? opts.oven.fire | 0 : 0;
-  // 第131關起的機關計數：開了幾個票閘、飛走幾個熱氣球、裝滿幾罐蜂蜜、孵了幾顆蛋、點亮幾串燈籠、烤好幾次
-  const prog = { gatesOpened: 0, balloonsOut: 0, jarsFilled: 0, eggsHatched: 0, lanternsLit: 0, bakes: 0 };
+  // 蛋糕炸彈有幾片（教學示意動畫用 1–2 片，一般關卡 8 片）
+  const cakeHp = opts.cake && opts.cake.hp >= 1 && opts.cake.hp <= 12 ? opts.cake.hp | 0 : 8;
+  // 果醬：有寫 jam 的關卡才記（一般關卡事件裡不放 jam，省記憶體）
+  const jamIn = Array.isArray(opts.jam) ? opts.jam : null;
+  const jamOn = !!jamIn;
+  // 第131關起的機關計數：開了幾個票閘、飛走幾個熱氣球、裝滿幾罐蜂蜜、孵了幾顆蛋、點亮幾串燈籠、烤好幾次、炸了幾個蛋糕
+  const prog = { gatesOpened: 0, balloonsOut: 0, jarsFilled: 0, eggsHatched: 0, lanternsLit: 0, bakes: 0, cakesBlown: 0 };
   let hasNew = !!ticketOpt;   // a 第131關起 mechanic is on the board (cellValue / stats only look for them then)
   const beltsIn = (Array.isArray(opts.belts) ? opts.belts : []).map(path => (Array.isArray(path) ? path : [])
     .map(q => (Array.isArray(q) ? { r: q[0] | 0, c: q[1] | 0 } : { r: q.r | 0, c: q.c | 0 })));
@@ -248,9 +267,10 @@ export function createEngine(opts = {}) {
   const cellMask = [];
   const grid = [];
   const jel = [];
+  const jam = [];
   const lock = [], exitAt = [];
   for (let r = 0; r < rows; r++) {
-    cellMask.push([]); grid.push([]); jel.push([]); lock.push(new Array(cols).fill(0)); exitAt.push(new Array(cols).fill(false));
+    cellMask.push([]); grid.push([]); jel.push([]); jam.push(new Array(cols).fill(0)); lock.push(new Array(cols).fill(0)); exitAt.push(new Array(cols).fill(false));
     for (let c = 0; c < cols; c++) {
       let on;
       if (maskIn) { const ch = maskIn[r] ? maskIn[r][c] : undefined; on = ch !== undefined && ch !== '.'; }
@@ -260,8 +280,12 @@ export function createEngine(opts = {}) {
       grid[r].push(null);
       const j = on && jellyIn && jellyIn[r] ? parseInt(jellyIn[r][c], 10) : 0;
       jel[r].push(Number.isFinite(j) && j > 0 ? j : 0);
+      const jc = on && jamIn && jamIn[r] ? jamIn[r][c] : undefined;
+      if (jc !== undefined && jc !== '.' && jc !== '0' && jc !== ' ') jam[r][c] = 1;
     }
   }
+  let jamLeft = 0;
+  if (jamOn) for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (cellMask[r][c] && !jam[r][c]) jamLeft++;
   let nextId = 1;
   let score = 0;
   const cleared = {};
@@ -302,7 +326,8 @@ export function createEngine(opts = {}) {
   };
   const gridCopy = () => grid.map(row => row.map(cp));
   const jellyCopy = () => jel.map(row => row.slice());
-  const ev = o => { o.board = gridCopy(); o.jelly = jellyCopy(); o.lock = lock.map(row => row.slice()); o.cnt = counts(); return o; };
+  const jamCopy = () => jam.map(row => row.slice());
+  const ev = o => { o.board = gridCopy(); o.jelly = jellyCopy(); if (jamOn) o.jam = jamCopy(); o.lock = lock.map(row => row.slice()); o.cnt = counts(); return o; };
   // frosting / chocolate / hard shells / pots and caged pieces never move; everything else falls
   const isFixedBlock = p => !!p && (p.block === 'frost' || p.block === 'choco' || p.block === 'shell' || p.block === 'pot' || FIXED_NEW.has(p.block));
   // a balloon can be swapped but never falls (it floats up by itself)
@@ -482,7 +507,17 @@ export function createEngine(opts = {}) {
   // ---- one clear step ----
   function newStep(cascade) {
     return { cascade, mult: cascade, done: new Set(), prot: new Set(), removed: [], effects: [], created: [],
-      jellyHits: [], groups: [], pts: new Map(), queue: [], unlocks: [], blockerHits: [] };
+      jellyHits: [], groups: [], pts: new Map(), queue: [], unlocks: [], blockerHits: [],
+      jamHits: [], hitLog: jamOn ? [] : null };
+  }
+  // 果醬：這些格子都抹上果醬（已經有的不算）
+  function spreadJam(st, cells) {
+    for (const [r, c] of cells) {
+      if (!isCell(r, c) || jam[r][c]) continue;
+      jam[r][c] = 1; jamLeft--;
+      st.jamHits.push({ r, c });
+      addPts(st, r, c, JAM_POINTS);
+    }
   }
   function addPts(st, r, c, v) {
     if (!v) return;
@@ -498,7 +533,19 @@ export function createEngine(opts = {}) {
   }
   function countCleared(p) { if (p.kind >= 0) cleared[p.kind] = (cleared[p.kind] || 0) + 1; }
   // remove the piece at (r,c) once per step; specials fire unless noFire
+  // (with jam, every cell actually hit goes into st.hitLog so a special fired from jam can spread it there)
   function hit(st, r, c, cause, src, noFire = false) {
+    const ok = hitCore(st, r, c, cause, src, noFire);
+    if (ok && st.hitLog) st.hitLog.push([r, c]);
+    return ok;
+  }
+  // 蛋糕炸彈的四角（同一個 ck）
+  function cakeParts(ck) {
+    const out = [];
+    forCells((y, x) => { const q = grid[y][x]; if (q && q.block === 'cake' && q.ck === ck) out.push({ r: y, c: x, q }); });
+    return out;
+  }
+  function hitCore(st, r, c, cause, src, noFire) {
     if (!isCell(r, c)) return false;
     const k = key(r, c);
     if (st.done.has(k) || st.prot.has(k)) return false;
@@ -549,6 +596,27 @@ export function createEngine(opts = {}) {
       if (p.hp >= 3) { p.hp = 0; prog.bakes++; st.queue.push({ r, c, special: 'oven' }); }
       st.blockerHits.push({ r, c, block: 'oven', left: p.hp });
       addPts(st, src.r, src.c, EFFECT_POINTS * st.mult);
+      return true;
+    }
+    if (p.block === 'cake') {
+      // 蛋糕炸彈：這一格這一步少一片（四角一起少）；吃光了四角一起拿掉，炸整個盤面
+      st.done.add(k);
+      const parts = cakeParts(p.ck), left = Math.max(0, p.hp - 1);
+      for (const x of parts) x.q.hp = left;
+      addPts(st, src.r, src.c, EFFECT_POINTS * st.mult);
+      for (const x of parts) bumpHit(st, x.r, x.c, 'cake', left);
+      if (left > 0) return true;
+      let tl = parts[0];
+      for (const x of parts) {
+        if (x.r < tl.r || (x.r === tl.r && x.c < tl.c)) tl = x;
+        st.done.add(key(x.r, x.c));
+        grid[x.r][x.c] = null;
+        st.removed.push({ r: x.r, c: x.c, piece: cp(x.q), cause });
+        hitJelly(st, x.r, x.c);
+        if (st.hitLog && (x.r !== r || x.c !== c)) st.hitLog.push([x.r, x.c]);
+      }
+      prog.cakesBlown++;
+      st.queue.push({ r: tl.r, c: tl.c, special: 'cake' });
       return true;
     }
     if (p.block === 'shell' && (cause === 'near' || cause === 'match')) return false;   // only effects crack a shell
@@ -676,7 +744,7 @@ export function createEngine(opts = {}) {
       if (!isCell(y, x)) continue;
       const q = grid[y][x];
       if (lock[y][x] === 2 || (q && (q.block === 'frost' || q.block === 'choco' || q.block === 'licorice' || q.block === 'alarm' ||
-        q.block === 'surprise' || q.block === 'lantern' || q.block === 'oven'))) hit(st, y, x, 'near', { r, c });
+        q.block === 'surprise' || q.block === 'lantern' || q.block === 'oven' || q.block === 'cake'))) hit(st, y, x, 'near', { r, c });
     }
   }
   function hitSquare(st, r, c, rad, cause, src) {
@@ -746,7 +814,20 @@ export function createEngine(opts = {}) {
     while (st.queue.length) {
       const { r, c, special } = st.queue.shift();
       const src = { r, c };
-      if (special === 'fish') launchFish(st, src, 1);
+      // 果醬：從果醬格發動的特效，打到的格子都抹上果醬（蛋糕炸開那四格只要有一格有果醬就算）
+      const jamSrc = jamOn && (jam[r][c] || (special === 'cake' && [[0, 1], [1, 0], [1, 1]].some(([dy, dx]) => isCell(r + dy, c + dx) && jam[r + dy][c + dx])));
+      const mark = st.hitLog ? st.hitLog.length : 0;
+      runOne(st, r, c, special, src);
+      if (jamSrc) spreadJam(st, st.hitLog.slice(mark));
+    }
+  }
+  function runOne(st, r, c, special, src) {
+    {
+      if (special === 'cake') {
+        // 蛋糕炸彈炸開：整個盤面每一格都打一次
+        st.effects.push({ fx: 'cake', r, c });
+        forCells((y, x) => hit(st, y, x, 'combo', src));
+      } else if (special === 'fish') launchFish(st, src, 1);
       else if (special === 'h') { const f = { fx: 'line', dir: 'h', r, c }; st.effects.push(f); const rc = hitRow(st, r, c, 'h', src); if (rc) f.reach = rc; }
       else if (special === 'v') { const f = { fx: 'line', dir: 'v', r, c }; st.effects.push(f); const rc = hitCol(st, r, c, 'v', src); if (rc) f.reach = rc; }
       else if (special === 'wrap') { st.effects.push({ fx: 'blast', r, c, radius: 1 }); hitSquare(st, r, c, 1, 'wrap', src); }
@@ -770,7 +851,7 @@ export function createEngine(opts = {}) {
     let gained = 0;
     for (const [k, value] of st.pts) { points.push({ r: Math.floor(k / cols), c: k % cols, value }); gained += value; }
     return ev({ t: 'clear', cascade: st.cascade, groups: st.groups, removed: st.removed, effects: st.effects,
-      created: st.created, jellyHits: st.jellyHits, unlocks: st.unlocks, blockerHits: st.blockerHits, points, gained });
+      created: st.created, jellyHits: st.jellyHits, unlocks: st.unlocks, blockerHits: st.blockerHits, jamHits: st.jamHits, points, gained });
   }
 
   function matchStep(groups, cascade, swapped) {
@@ -782,6 +863,8 @@ export function createEngine(opts = {}) {
       addPts(st, label.r, label.c, (SHAPE_POINTS[cls.shape] + (g.squares || 0) * SQUARE_EXTRA_POINTS) * st.mult);
       if (at) st.prot.add(key(at.r, at.c));
     }
+    // 果醬：一組配對裡只要有一格有果醬，整組都抹上
+    if (jamOn) for (const { g } of plans) if (g.cells.some(([r, c]) => jam[r][c])) spreadJam(st, g.cells);
     for (const { g, at } of plans)
       for (const [r, c] of g.cells) if (!at || at.r !== r || at.c !== c) hit(st, r, c, 'match');
     for (const { g } of plans) hitNear(st, g.cells);
@@ -827,6 +910,8 @@ export function createEngine(opts = {}) {
       comboCount++;
     }
     const center = { r: b.r, c: b.c };
+    // 果醬：換的兩顆有一顆在果醬上，這個組合打到的格子都抹上果醬
+    const jamCombo = jamOn && (jam[a.r][a.c] || jam[b.r][b.c]);
     if (pa.special === 'bomb' && pb.special === 'bomb') {
       hit(st, a.r, a.c, 'combo', center, true);
       hit(st, b.r, b.c, 'combo', center, true);
@@ -886,7 +971,9 @@ export function createEngine(opts = {}) {
         again = center;
       }
     }
+    if (jamCombo) spreadJam(st, st.hitLog);
     runQueue(st);
+    if (jamCombo) spreadJam(st, st.hitLog);
     events.push(finishStep(st));
     return again;
   }
@@ -895,7 +982,10 @@ export function createEngine(opts = {}) {
     const st = newStep(cascade);
     st.effects.push({ fx: 'blast', r: center.r, c: center.c, radius: 2 });
     hitSquare(st, center.r, center.c, 2, 'combo', center);
+    const jamHere = jamOn && jam[center.r][center.c];
+    if (jamHere) spreadJam(st, st.hitLog);
     runQueue(st);
+    if (jamHere) spreadJam(st, st.hitLog);
     events.push(finishStep(st));
   }
   // a player combo: the combo itself, the refill, and (wrapped + wrapped) the second blast; returns the next cascade
@@ -1317,6 +1407,7 @@ export function createEngine(opts = {}) {
         else if (q && q.block === 'alarm') v += q.hp <= 3 ? 60 : 30;
         else if (q && (q.block === 'surprise' || q.block === 'lantern')) v += 30;
         else if (q && q.block === 'oven') v += q.hp === 2 ? 50 : 30;
+        else if (q && q.block === 'cake') v += q.hp <= 2 ? 90 : 35;
       }
       if (hasNew) {
         const me = grid[y][x];
@@ -1338,7 +1429,7 @@ export function createEngine(opts = {}) {
       for (const [y, x] of [[sq.r, sq.c], [sq.r, sq.c + 1], [sq.r + 1, sq.c], [sq.r + 1, sq.c + 1]]) if (y !== r || x !== c) s += sp(y, x);
       return s;
     };
-    if (h < 3 && v < 3) return sq ? 140 + sqPart() + sp(r, c) : 0;    // 2×2 on its own makes a fish: almost a 4
+    if (h < 3 && v < 3) return sq ? 140 + sqPart() + sp(r, c) + (jamOn ? jamValue(r, c, h, v, sq, kAt(r, c)) : 0) : 0;    // 2×2 on its own makes a fish: almost a 4
     let s = h >= 5 || v >= 5 ? 300 : h >= 3 && v >= 3 ? 200 : h === 4 || v === 4 ? 150 : 100;
     s += (h >= 3 ? h : 0) + (v >= 3 ? v : 0);
     if (sq) s += 20;
@@ -1351,7 +1442,20 @@ export function createEngine(opts = {}) {
       for (let y = r - 1; kAt(y, c) === k; y--) s += sp(y, c);
       for (let y = r + 1; kAt(y, c) === k; y++) s += sp(y, c);
     }
+    if (jamOn) s += jamValue(r, c, h, v, sq, k);
     return s + sp(r, c);
+  }
+  // 果醬：這一組有果醬的話，每多抹一格 +40；整組都沒有果醬就不加
+  function jamValue(r, c, h, v, sq, k) {
+    const cells = [[r, c]];
+    if (h >= 3) { for (let x = c - 1; kAt(r, x) === k; x--) cells.push([r, x]); for (let x = c + 1; kAt(r, x) === k; x++) cells.push([r, x]); }
+    if (v >= 3) { for (let y = r - 1; kAt(y, c) === k; y--) cells.push([y, c]); for (let y = r + 1; kAt(y, c) === k; y++) cells.push([y, c]); }
+    if (sq) for (const [y, x] of [[sq.r, sq.c], [sq.r, sq.c + 1], [sq.r + 1, sq.c], [sq.r + 1, sq.c + 1]]) cells.push([y, x]);
+    if (!cells.some(([y, x]) => jam[y][x])) return 0;
+    const seen = new Set();
+    let n = 0;
+    for (const [y, x] of cells) { const kk = key(y, x); if (!seen.has(kk) && !jam[y][x]) n++; seen.add(kk); }
+    return 40 * n;
   }
   function swapValue(r1, c1, r2, c2) {
     const p = grid[r1][c1], q = grid[r2][c2];
@@ -1423,7 +1527,9 @@ export function createEngine(opts = {}) {
   }
 
   // ---- obstacles (applied over the starting pieces) ----
+  let cakeSeq = 0;
   function applyObstacles() {
+    const cakeAt = new Set();
     if (obsIn) forCells((r, c) => {
       const ch = obsIn[r] ? obsIn[r][c] : undefined;
       if (!ch || ch === '.') return;
@@ -1456,6 +1562,14 @@ export function createEngine(opts = {}) {
       else if (ch === 'U') { grid[r][c] = newBlock('surprise', eggHp); hasNew = true; }
       else if (ch >= 'm' && ch <= 'p') { grid[r][c] = newBlock('lantern', ch.charCodeAt(0) - 108); hasNew = true; }
       else if (ch === 'K') { grid[r][c] = newBlock('oven', ovenFire); hasNew = true; }
+      else if (ch === 'Z' && !cakeAt.has(key(r, c))) {
+        // 蛋糕炸彈：左上角往右、往下各一格都是 Z 才算一個（四角同一個 ck）
+        const quad = [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]];
+        if (!quad.every(([y, x]) => isCell(y, x) && obsIn[y] && obsIn[y][x] === 'Z' && !cakeAt.has(key(y, x)))) return;
+        const ck = ++cakeSeq;
+        quad.forEach(([y, x], part) => { const q = newBlock('cake', cakeHp); q.ck = ck; q.part = part; grid[y][x] = q; cakeAt.add(key(y, x)); });
+        hasNew = true;
+      }
     });
     frostLeft = chocoLeft = licoriceLeft = alarmsLeft = locksLeft = dinosOnBoard = shellLeft = potCount = giftLeft = 0;
     forCells((r, c) => {
@@ -1511,9 +1625,9 @@ export function createEngine(opts = {}) {
 
   // 第131關起的機關還剩多少（盤上數；沒有這些機關時都是 0）
   function newStats() {
-    const o = { gateLeft: 0, balloonLeft: 0, jarLeft: 0, eggLeft: 0, lanternLeft: 0, ovenCount: 0, ticketsOnBoard: 0 };
+    const o = { gateLeft: 0, balloonLeft: 0, jarLeft: 0, eggLeft: 0, lanternLeft: 0, ovenCount: 0, ticketsOnBoard: 0, cakeLeft: 0 };
     if (!hasNew) return o;
-    const strings = new Set();
+    const strings = new Set(), cakes = new Set();
     forCells((r, c) => {
       const q = grid[r][c];
       if (!q) return;
@@ -1524,8 +1638,10 @@ export function createEngine(opts = {}) {
       else if (q.block === 'surprise') o.eggLeft++;
       else if (q.block === 'lantern') strings.add(q.hp);
       else if (q.block === 'oven') o.ovenCount++;
+      else if (q.block === 'cake') cakes.add(q.ck);
     });
     o.lanternLeft = strings.size;
+    o.cakeLeft = cakes.size;
     return o;
   }
 
@@ -1535,12 +1651,13 @@ export function createEngine(opts = {}) {
     isCell,
     cell: (r, c) => (isCell(r, c) ? cp(grid[r][c]) : null),
     jellyAt: (r, c) => (isCell(r, c) ? jel[r][c] : 0),
-    snapshot: () => ({ rows, cols, mask: cellMask.map(row => row.slice()), grid: gridCopy(), jelly: jellyCopy(),
+    jamAt: (r, c) => (isCell(r, c) ? jam[r][c] : 0),
+    snapshot: () => ({ rows, cols, mask: cellMask.map(row => row.slice()), grid: gridCopy(), jelly: jellyCopy(), jam: jamOn ? jamCopy() : null,
       lock: lock.map(row => row.slice()), exits: shownExits(), portals: portalsIn.map(q => ({ from: { ...q.from }, to: { ...q.to } })),
       belts: belts.map(path => path.map(q => ({ ...q }))) }),
     get score() { return score; },
     get stats() {
-      return { cleared: { ...cleared }, jellyLeft, specialsMade, cascadesMax, ...counts(),
+      return { cleared: { ...cleared }, jellyLeft, jamLeft, specialsMade, cascadesMax, ...counts(),
         dinosOut, dinosTotal: dinoOpt ? Math.max(dinoOpt.total, dinosStart) : dinosStart, frostLeft, chocoLeft, licoriceLeft, locksLeft,
         alarmsLeft, alarmsBurst, shellLeft, giftLeft, ...newStats() };
     },
@@ -1647,7 +1764,8 @@ export function createEngine(opts = {}) {
         lock: lock.map(row => row.slice()), exitAt: exitAt.map(row => row.slice()), cleared: { ...cleared },
         jellyLeft, specialsMade, cascadesMax, frostLeft, chocoLeft, licoriceLeft, locksLeft, dinosOnBoard, dinosSpawned,
         dinosOut, chocoBroken, dinosStart, alarmsLeft, alarmsBurst, shellLeft, giftLeft, potCount, biasNow,
-        made: { ...made }, combos: { ...combos }, comboCount, chocoGot, prog: { ...prog }, hasNew };
+        made: { ...made }, combos: { ...combos }, comboCount, chocoGot, prog: { ...prog }, hasNew,
+        jam: jamOn ? jamCopy() : null, jamLeft, cakeSeq };
     },
     restore(s) {
       const num = v => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -1659,6 +1777,8 @@ export function createEngine(opts = {}) {
           : { id: num(q.id), kind: num(q.kind), special: q.special || NONE }) : null;
         if (grid[r][c] && q.tk) grid[r][c].tk = 1;
         if (grid[r][c] && q.jk !== undefined) grid[r][c].jk = num(q.jk);
+        if (grid[r][c] && q.ck !== undefined) { grid[r][c].ck = num(q.ck); grid[r][c].part = num(q.part); }
+        if (jamOn) jam[r][c] = cellMask[r][c] && okRows(s.jam) && s.jam[r][c] ? 1 : 0;
         jel[r][c] = cellMask[r][c] ? num(s.jelly[r][c]) : 0;
         lock[r][c] = cellMask[r][c] ? num(s.lock[r][c]) : 0;
         exitAt[r][c] = cellMask[r][c] && !!s.exitAt[r][c];
@@ -1680,6 +1800,8 @@ export function createEngine(opts = {}) {
       comboCount = num(s.comboCount); chocoGot = num(s.chocoGot);
       for (const k of Object.keys(prog)) prog[k] = num(s.prog && s.prog[k]);
       hasNew = !!s.hasNew || !!ticketOpt;
+      cakeSeq = num(s.cakeSeq);
+      if (jamOn) { jamLeft = 0; forCells((r, c) => { if (!jam[r][c]) jamLeft++; }); }
       return true;
     },
 

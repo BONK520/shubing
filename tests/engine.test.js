@@ -53,11 +53,11 @@ test('API surface, isCell / cell / snapshot copies', () => {
   s.grid[0][0].kind = 99; s.jelly[0][0] = 0; s.mask[0][0] = false;
   ok(e.cell(0, 0).kind !== 99 && e.jellyAt(0, 0) === 2 && e.isCell(0, 0), 'snapshot() is a deep copy');
   const st = e.stats;
-  deq(st, { cleared: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, jellyLeft: 2, specialsMade: 0, cascadesMax: 0,
+  deq(st, { cleared: { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }, jellyLeft: 2, jamLeft: 0, specialsMade: 0, cascadesMax: 0,
     made: { stripe: 0, wrap: 0, bomb: 0, fish: 0 }, combos: {}, comboCount: 0, chocoGot: 0,
-    prog: { gatesOpened: 0, balloonsOut: 0, jarsFilled: 0, eggsHatched: 0, lanternsLit: 0, bakes: 0 },
+    prog: { gatesOpened: 0, balloonsOut: 0, jarsFilled: 0, eggsHatched: 0, lanternsLit: 0, bakes: 0, cakesBlown: 0 },
     dinosOut: 0, dinosTotal: 0, frostLeft: 0, chocoLeft: 0, licoriceLeft: 0, locksLeft: 0, alarmsLeft: 0, alarmsBurst: 0, shellLeft: 0, giftLeft: 0,
-    gateLeft: 0, balloonLeft: 0, jarLeft: 0, eggLeft: 0, lanternLeft: 0, ovenCount: 0, ticketsOnBoard: 0 });
+    gateLeft: 0, balloonLeft: 0, jarLeft: 0, eggLeft: 0, lanternLeft: 0, ovenCount: 0, ticketsOnBoard: 0, cakeLeft: 0 });
   st.cleared[0] = 50;
   eq(e.stats.cleared[0], 0, 'stats is a copy');
   ok(e.isAdjacent(P(2, 2), P(2, 3)) && e.isAdjacent(P(2, 2), P(1, 2)), 'adjacent');
@@ -1492,6 +1492,107 @@ test('新機關 fuzz: gates + tickets, balloons (and portals, belts), jars, eggs
   }
   note(`新機關 fuzz: ${moves} moves, ${JSON.stringify(tot)}`);
   for (const k of Object.keys(tot)) ok(tot[k] > 0, `${k} happened`);
+});
+
+// ---------------------------------------------------------------- 第241關起：蛋糕炸彈、果醬
+test('cake bomb: a match next to two of its cells takes two slices, all four parts stay in step', () => {
+  const rows = ['_ _ _ _ _ _', '_ _ _ _ _ _', '0 0 1 _ _ _', '_ _ 0 _ _ _', '_ _ _ _ _ _', '_ _ _ _ _ _'];
+  const obstacles = ['ZZ....', 'ZZ....', '......', '......', '......', '......'];
+  const e = mk(rows, { obstacles });
+  eq(e.stats.cakeLeft, 1, 'one cake');
+  for (const [r, c, part] of [[0, 0, 0], [0, 1, 1], [1, 0, 2], [1, 1, 3]]) {
+    const q = e.cell(r, c);
+    ok(q && q.block === 'cake' && q.hp === 8 && q.part === part, `part ${part} at ${r},${c}`);
+  }
+  const res = play(e, P(2, 2), P(3, 2));
+  ok(res.ok, 'swap ok');
+  for (const [r, c] of [[0, 0], [0, 1], [1, 0], [1, 1]]) eq(e.cell(r, c).hp, 6, `hp at ${r},${c}`);
+  const hits = firstClear(res).blockerHits.filter(b => b.block === 'cake');
+  eq(hits.length, 4, 'one blockerHits item per part');
+  ok(hits.every(b => b.left === 6), 'all parts report 6');
+  eq(e.stats.cakeLeft, 1, 'still there');
+});
+test('cake bomb: the last slice blows it up and hits every cell of the board', () => {
+  const rows = ['_ _ _ _ _ _', '_ _ _ _ _ _', '0 0 1 _ _ _', '_ _ 0 _ _ _', '_ _ _ _ _ _', '_ _ _ _ _ _'];
+  const obstacles = ['ZZ....', 'ZZ....', '......', '......', '....2.', '......'];
+  const e = mk(rows, { obstacles, cake: { hp: 2 } });
+  const res = play(e, P(2, 2), P(3, 2));
+  const cl = firstClear(res);
+  ok(cl.effects.some(f => f.fx === 'cake' && f.r === 0 && f.c === 0), 'cake effect from the top-left corner');
+  eq(e.stats.cakeLeft, 0, 'cake gone');
+  eq(e.stats.prog.cakesBlown, 1, 'cakesBlown');
+  ok(cl.removed.length >= 30, `the whole board went (${cl.removed.length} removed)`);
+  ok(cl.blockerHits.some(b => b.block === 'frost' && b.r === 4 && b.c === 4 && b.left === 1), 'frosting far away lost a layer');
+});
+test('jam: a match with a jam cell spreads jam to the whole group; a special fired from jam spreads along its effect', () => {
+  const rows = ['_ _ _ _ _ _', '_ _ _ _ _ _', '0 0 1 _ _ _', '_ _ 0 _ _ _', '2h 2 3 _ _ _', '_ _ 2 _ _ _'];
+  const jam = ['......', '......', '*.....', '......', '*.....', '......'];
+  const e = mk(rows, { jam });
+  eq(e.stats.jamLeft, 34, 'jamLeft = cells without jam');
+  let res = play(e, P(2, 2), P(3, 2));
+  deq(cellSet(firstClear(res).jamHits), cellSet([P(2, 1), P(2, 2)]), 'group got jam');
+  eq(e.jamAt(2, 1), 1, 'jamAt');
+  eq(e.stats.jamLeft, 32, 'jamLeft after the match');
+  const e2 = mk(rows, { jam: ['......', '......', '......', '......', '*.....', '......'] });
+  res = play(e2, P(4, 2), P(5, 2));
+  for (let c = 0; c < 6; c++) eq(e2.jamAt(4, c), 1, `row 4 col ${c} has jam (striped from a jam cell)`);
+  // without jam nothing spreads, and events carry no jam layer
+  const e3 = mk(rows);
+  res = play(e3, P(2, 2), P(3, 2));
+  ok(!('jam' in firstClear(res)) && firstClear(res).jamHits.length === 0, 'no jam on a level without jam');
+  eq(e3.stats.jamLeft, 0, 'jamLeft 0 without jam');
+});
+test('cake bombs + jam fuzz: every invariant, save / restore, boosters, sugar crush', () => {
+  let moves = 0, blown = 0, spread = 0;
+  for (let g = 0; g < Math.max(6, FUZZ); g++) {
+    const seed = 24100 + g * 131;
+    const rnd = mulberry(seed);
+    const obs = Array.from({ length: 8 }, () => new Array(8).fill('.'));
+    for (let n = 0; n < 2; n++) {
+      const r = 1 + Math.floor(rnd() * 5), c = Math.floor(rnd() * 7);
+      if ([[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]].some(([y, x]) => obs[y][x] !== '.')) continue;
+      for (const [y, x] of [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]]) obs[y][x] = 'Z';
+    }
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (obs[r][c] === '.') { const x = rnd(); obs[r][c] = x < 0.04 ? 'L' : x < 0.07 ? '2' : x < 0.09 ? 'U' : x < 0.11 ? 'K' : '.'; }
+    const obstacles = obs.map(row => row.join(''));
+    const jam = g % 2 ? Array.from({ length: 8 }, () => Array.from({ length: 8 }, () => (rnd() < 0.15 ? '*' : '.')).join('')) : null;
+    const mk2 = () => createEngine({ kinds: [0, 1, 2, 3], seed, rows: 8, cols: 8, obstacles, jam, cake: { hp: 4 + (g % 5) } });
+    const e = mk2();
+    const ctx = newCtx(e);
+    let saved = null, after = null;
+    for (let m = 0; m < 40; m++) {
+      const h = e.findHint();
+      if (!h) break;
+      if (m === 10) saved = { s: e.exportState(), h };
+      const before = e.snapshot();
+      const res = e.swap(h.a, h.b);
+      ok(res.ok, 'hint is valid');
+      if (m === 10) after = JSON.stringify(e.snapshot()) + JSON.stringify(e.stats);
+      try { checkResult(e, before, res, ctx); } catch (err) { throw new Error(`cake/jam seed ${seed} move ${m}: ${err.message}\n${kindStr(before.grid)}`); }
+      moves++;
+    }
+    if (saved) {
+      const e2 = mk2();
+      ok(e2.restore(JSON.parse(JSON.stringify(saved.s))), 'restore');
+      e2.swap(saved.h.a, saved.h.b);
+      eq(JSON.stringify(e2.snapshot()) + JSON.stringify(e2.stats), after, `seed ${seed}: restored game plays the same`);
+    }
+    blown += e.stats.prog.cakesBlown;
+    if (jam) spread += 64 - jam.join('').split('*').length + 1 - e.stats.jamLeft;
+    for (const kind of ['smash', 'freeSwap', 'airDrop']) {
+      const before = e.snapshot();
+      const r = Math.floor(rnd() * 8), c = Math.floor(rnd() * 7);
+      const res = kind === 'smash' ? e.smash({ r, c }) : kind === 'freeSwap' ? e.freeSwap({ r, c }, { r, c: c + 1 }) : e.airDrop(3);
+      if (!res.ok) continue;
+      try { replayEvents(before.grid, before.jelly, res.events, before.lock, before.jam); } catch (err) { throw new Error(`seed ${seed} ${kind}: ${err.message}`); }
+    }
+    const before = e.snapshot();
+    const sres = e.sugarCrush(Math.floor(rnd() * 8));
+    try { replayEvents(before.grid, before.jelly, sres.events, before.lock, before.jam); } catch (err) { throw new Error(`seed ${seed} sugarCrush: ${err.message}`); }
+  }
+  note(`蛋糕炸彈 / 果醬 fuzz: ${moves} moves, ${blown} cakes blown, ${spread} jam cells spread`);
+  ok(blown > 0, 'some cake blew up');
+  ok(spread > 0, 'jam spread');
 });
 
 // ---------------------------------------------------------------- fuzz + perf
