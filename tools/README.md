@@ -43,7 +43,7 @@ python tools/build_assets.py --force   # 全部重做
 
 同樣的輸入重跑結果完全一樣（.usdz 的 zip 時間戳固定成 1980-01-01），沒改東西就跑完，`git status` 不會出現有改的素材。
 
-## 目前的 7 隻
+## 目前的 8 隻
 
 | id | 名字 | 來源 |
 |---|---|---|
@@ -54,6 +54,7 @@ python tools/build_assets.py --force   # 全部重做
 | `nyanko` | 貓咪老師 | Object Capture 掃描（2026-11-25 取代照片去背） |
 | `moodeng` | 彈跳豬（Moo Deng） | 照片去背 |
 | `snoopy` | 史努比 | 照片去背 |
+| `platypus` | 鴨比（鴨嘴獸） | Object Capture 掃描（2026-12-14 新加；取景 yaw 62 / pitch 28，盤面版不做 toonify、飽和度只加一點，不然奶油色會變成小黃鴨） |
 
 ## 照片玩具（沒有 3D 掃描時）
 

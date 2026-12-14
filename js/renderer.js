@@ -19,10 +19,10 @@
 //   R.resume()  恢復迴圈並立刻重畫一次（期間尺寸若有變也會重新排版）。兩者都可以重複呼叫。
 //   R.paused    目前是否暫停（唯讀）。
 
-import { SLOGANS, cascadeSlogan } from './slogans.js?v=20261213a';
-import { TOY_FACE, ACCESSORY_PLACE, accTune, ACCESSORY_SVG, svgUrl } from './cosmetics.js?v=20261213a';
+import { SLOGANS, cascadeSlogan } from './slogans.js?v=20261214a';
+import { TOY_FACE, ACCESSORY_PLACE, accTune, ACCESSORY_SVG, svgUrl } from './cosmetics.js?v=20261214a';
 import { paintCage, paintFrost, paintChoco, paintSwirl, paintAlarm, paintShell, paintPot, paintWrap, paintExitArrow, PORTAL_COLORS, CRUMBS,
-  paintTicket, paintGate, paintBalloon, paintJar, paintSurprise, paintLantern, paintOven, paintCake, paintJamTile, LANTERN_COLORS } from './blockers.js?v=20261213a';
+  paintTicket, paintGate, paintBalloon, paintJar, paintSurprise, paintLantern, paintOven, paintCake, paintJamTile, LANTERN_COLORS } from './blockers.js?v=20261214a';
 
 // 數字用胖數字 PlushNum（只有數字和符號，style.css 的 unicode-range），其他字是源泉圓體
 const FONT = '"PlushNum", "GenSenRounded", "Baloo 2", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif';
@@ -350,6 +350,19 @@ function candyPath(g, shape, cx, cy, R) {
       break;
     }
     case 'pill': rrSub(g, cx - R * 1.05, cy - R * 0.68, R * 2.1, R * 1.36, R * 0.68); break;
+    // 第 8 隻（鴨嘴獸，2026-12-14）：一般底座是圓角八角形，「七種新形狀」那套是圓角五角形
+    case 'octa': {
+      const pts = [];
+      for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; pts.push([cx + Math.cos(a) * R * 1.04, cy + Math.sin(a) * R * 1.04]); }
+      roundedPoly(g, pts, R * 0.22);
+      break;
+    }
+    case 'gem': {
+      const pts = [];
+      for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * Math.PI * 2 / 5; pts.push([cx + Math.cos(a) * R * 1.12, cy + Math.sin(a) * R * 1.12 + R * 0.08]); }
+      roundedPoly(g, pts, R * 0.28);
+      break;
+    }
     default: g.arc(cx, cy, R, 0, Math.PI * 2);
   }
 }
@@ -782,13 +795,13 @@ export function createRenderer(canvas, { pieces = [], images = new Map(), quiet 
       else g.fillRect(x + o, y - T, band, T * 3);
     }
   }
-  const SHAPE_OF = { dog: 'ball', sloth: 'square', egg: 'egg', piggy: 'flower', nyanko: 'hex', moodeng: 'bean', snoopy: 'heart' };   // 顏色在 pieces.js
-  const SHAPE_CYCLE = ['ball', 'square', 'egg', 'flower', 'hex', 'bean', 'heart'];
+  const SHAPE_OF = { dog: 'ball', sloth: 'square', egg: 'egg', piggy: 'flower', nyanko: 'hex', moodeng: 'bean', snoopy: 'heart', platypus: 'octa' };   // 顏色在 pieces.js
+  const SHAPE_CYCLE = ['ball', 'square', 'egg', 'flower', 'hex', 'bean', 'heart', 'octa'];
   // 工作單16「七種新形狀」（衣櫃 frame.shape7）：同樣的果凍質感，每隻玩偶換一個新形狀
-  const SHAPE7_OF = { dog: 'star', sloth: 'diamond', egg: 'drop', piggy: 'clover', nyanko: 'cloud', moodeng: 'pill', snoopy: 'tri' };
-  const SHAPE7_CYCLE = ['star', 'diamond', 'drop', 'clover', 'cloud', 'pill', 'tri'];
+  const SHAPE7_OF = { dog: 'star', sloth: 'diamond', egg: 'drop', piggy: 'clover', nyanko: 'cloud', moodeng: 'pill', snoopy: 'tri', platypus: 'gem' };
+  const SHAPE7_CYCLE = ['star', 'diamond', 'drop', 'clover', 'cloud', 'pill', 'tri', 'gem'];
   function shapeOf(kind) {
-    const id = pieceInfo(kind).id, i = ((kind % 7) + 7) % 7;
+    const id = pieceInfo(kind).id, n = SHAPE_CYCLE.length, i = ((kind % n) + n) % n;
     return look.frame === 'shape7' ? (SHAPE7_OF[id] || SHAPE7_CYCLE[i]) : (SHAPE_OF[id] || SHAPE_CYCLE[i]);
   }
   const CANDY_R = 0.42;     // 糖果半徑 / 格（改版 2026-11：底座約一格的 84%，格子的深淺交錯露得出來）

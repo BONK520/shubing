@@ -308,6 +308,19 @@
      380
     ]
    }
+  },
+  {
+   "id": "platypus",
+   "source": "scan",
+   "view": {
+    "yaw": 62,
+    "pitch": 28
+   },
+   "toy": {
+    "toonify": false,
+    "vib": 0.15,
+    "sat": 1.02
+   }
   }
  ],
  "trio": {
