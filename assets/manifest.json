@@ -77,6 +77,21 @@
       "sprite": "assets/sprites/snoopy.png",
       "clean": "assets/sprites/snoopy_n.png",
       "photo": true
+    },
+    {
+      "id": "platypus",
+      "sprite": "assets/sprites/platypus.png",
+      "clean": "assets/sprites/platypus_n.png",
+      "spin": "assets/sprites/platypus_spin.webp",
+      "glb": "assets/models/platypus.glb",
+      "usdz": "assets/models/platypus.usdz",
+      "placeholder": false,
+      "spinScale": 0.733,
+      "sizeCm": [
+        44.6,
+        13.6,
+        24.7
+      ]
     }
   ],
   "trio": "assets/sprites/trio.png",
