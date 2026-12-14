@@ -36,7 +36,7 @@
 > 平衡：`python tests/run_tests.py --sim --only 236,…,285`「每一關都達到平衡目標（兩組都是）」；步數 10–40（短的拼圖關、40 步的長關都有），
 > casual 過關約 71–100%、decent 90–100%。`python tests/run_tests.py`：85 passed（新增蛋糕炸彈 / 果醬的測試和示意動畫）。
 > 地圖：十站的底色和 14 個新物件（`js/mapart.js`），小窩接上後門；劇情小卡十張（`js/story.js`）。字型補新字（1009 字）；快取版本 v=20261213a。
-> **2026-12-14 新玩偶「鴨比」**（使用者上傳的 3D 掃描，鴨嘴獸；「他叫做鴨比」）：第 8 種方塊 `platypus`（`js/pieces.js`，湖水綠底座、圓角八角形 / 七種新形狀那套是圓角五角形），選到會轉圈；水上樂園第 276 關第一次出現（收集鴨比 40 隻，劇情小卡介紹鴨比），第 276–285 關都有牠，不跟火腿（亮翠綠）一起出現。素材：`tools/assets.json` 的 platypus（取景 yaw 62 / pitch 28，盤面版 `toy: { toonify: false }`），`assets/sprites/platypus*`、`assets/models/platypus.glb/.usdz`；衣櫃配件的臉位置 `js/cosmetics.js` 的 `TOY_FACE.platypus`；3D 看看頁（ar.html）也看得到。第 276–285 關重新調步數（`run_tests.py --sim` 達標）。快取版本 v=20261214a。
+> **2026-12-14 新玩偶「鴨比」**（使用者上傳的 3D 掃描，鴨嘴獸；「他叫做鴨比」）：第 8 種方塊 `platypus`（`js/pieces.js`，湖水綠底座、圓角八角形 / 七種新形狀那套是圓角五角形），選到會轉圈；使用者：「前面一點吧 250開始有他」→ 開心農場第 250 關第一次出現（「新朋友」小卡，鴨比自己介紹，`js/story.js` 可以寫 ribbon / place），第 250–285 關都有牠（有火腿的關把火腿換成鴨比，不跟亮翠綠的火腿一起出現；收集目標、蜂蜜罐要的玩偶不動），水上樂園第 276 關收集鴨比 40 隻。素材：`tools/assets.json` 的 platypus（取景 yaw 62 / pitch 28，盤面版 `toy: { toonify: false }`），`assets/sprites/platypus*`、`assets/models/platypus.glb/.usdz`；衣櫃配件的臉位置 `js/cosmetics.js` 的 `TOY_FACE.platypus`；3D 看看頁（ar.html）也看得到。第 250–285 關 `run_tests.py --sim` 都達標。快取版本 v=20261214a。
 > 字型：2026-11-29 從源泉圓體官方 release（GenSenRounded2TW-otf.zip v2.100）重做子集，補齊一直退回系統字型的字。
 > 聯名的進度、交接在小窩 repo 的 `DEVELOPMENT_PROGRESS_B.md`、`collab/`。
 

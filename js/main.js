@@ -2349,8 +2349,9 @@ function openLevel(i) {
 }
 async function showStory(st) {
   const station = LEVELS ? mapStations(LEVELS.length, 0).find(x => x.from === st.from) : null;
-  $('#st-ribbon').textContent = station ? `第 ${station.k} 站` : '新的一站';
-  $('#st-place').textContent = station ? station.name : '';
+  // 新朋友登場這種不在一站第一關的小卡：story.js 寫 ribbon / place
+  $('#st-ribbon').textContent = st.ribbon || (station ? `第 ${station.k} 站` : '新的一站');
+  $('#st-place').textContent = st.place || (station ? station.name : '');
   const box = $('#st-lines');
   box.replaceChildren();
   st.lines.forEach(([who, text], k) => {
