@@ -7601,6 +7601,1574 @@ const NEST_LEVELS = [
 ];
 LEVELS.push(...NEST_LEVELS);
 
+// ---------- 第 48 章 後院露營（236–240）：第 46 站（2026-12-13）----------
+// 小窩的後門打開是後院，三寶晚上在後院搭帳篷、升營火、烤棉花糖，鑽進睡袋，最後是一台露營車。
+// 照「以後再加關卡」的規矩：沒有新機關，學過的機關換搭配；前四關各用不同目標（燈籠串 / 烤箱 / 果凍＋巧克力 / 救龍龍），
+// 第五關是王關（點亮燈籠＋烤點心，兩個目標）。
+const TENT = [        // 帳篷（第 236 關）：尖尖的帳篷頂、往下撐開、底下是門口
+  '...#...',
+  '..###..',
+  '..###..',
+  '.#####.',
+  '.#####.',
+  '#######',
+  '#######',
+  '###.###',
+  '##...##',
+];
+const CAMPFIRE = [    // 營火（第 237 關）：上面兩撮火苗、火堆、交叉的木柴
+  '..#.#..',
+  '.##.##.',
+  '.#####.',
+  '.#####.',
+  '..###..',
+  '#######',
+  '##.#.##',
+  '#######',
+  '.#...#.',
+];
+const MARSHMALLOW = [ // 烤棉花糖（第 238 關）：竹籤串著上下兩顆棉花糖
+  '.#####.',
+  '#######',
+  '#######',
+  '.#####.',
+  '...#...',
+  '.#####.',
+  '#######',
+  '#######',
+  '.#####.',
+];
+const SLEEPINGBAG = [ // 睡袋（第 239 關）：上面是帽兜和露出臉的開口、中間一個拉鍊頭、底部圓圓的
+  '.#####.',
+  '##...##',
+  '#######',
+  '#######',
+  '###.###',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+];
+const CAMPER = [      // 露營車（第 240 關）：車頂、兩扇車窗、車身、兩個輪子
+  '..#####',
+  '.######',
+  '##.#.##',
+  '##.#.##',
+  '#######',
+  '#######',
+  '#######',
+  '.##.##.',
+  '.##.##.',
+];
+const CAMP_LEVELS = [
+  {
+    id: 236, rows: 9, cols: 7, moves: 10, kinds: ['dog', 'sloth', 'egg', 'snoopy', 'piggy'],
+    goal: { type: 'clear', what: ['lantern'] }, stars: [13000, 26000, 39000],
+    mask: TENT, jelly: null,
+    seed: 23632,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.m...m.',
+      '.......',
+      '..-.|..',
+      'n.....n',
+      '.......',
+      '.......',
+    ],
+    hint: '帳篷外掛了兩串燈籠，禮物裡有條紋方塊',
+  },
+  {
+    id: 237, rows: 9, cols: 7, moves: 15, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'bake', count: 3 }, stars: [9000, 18000, 27000],
+    mask: CAMPFIRE, jelly: null,
+    seed: 23726,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.K...K.',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '營火旁邊的烤箱，消三次就烤一次',
+  },
+  {
+    id: 238, rows: 9, cols: 7, moves: 11, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [18000, 36000, 54000],
+    mask: MARSHMALLOW, jelly: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.11111.',
+      '1111111',
+      '1111111',
+      '.11111.',
+    ],
+    seed: 23826,
+    obstacles: [
+      '.......',
+      '.......',
+      '..C.C..',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '棉花糖沾了巧克力，果凍要清光',
+  },
+  {
+    id: 239, rows: 9, cols: 7, moves: 19, kinds: ['sloth', 'dog', 'egg', 'nyanko', 'piggy'],
+    goal: { type: 'dino', count: 2 }, stars: [10000, 20000, 30000],
+    mask: SLEEPINGBAG, jelly: null,
+    seed: 23927,
+    obstacles: [
+      '.......',
+      '.......',
+      '...D...',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    dinos: { onBoard: 1, rate: 0.4 },
+    hint: '龍龍鑽進睡袋裡，帶牠鑽出來',
+  },
+  {
+    id: 240, rows: 9, cols: 7, moves: 12, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'piggy'],
+    goal: { type: 'mix', clear: ['lantern'], bakes: 4 }, stars: [8000, 16000, 24000],
+    mask: CAMPER, jelly: null,
+    seed: 24037,
+    obstacles: [
+      '..o...o',
+      '.......',
+      '.m...m.',
+      '.......',
+      '.......',
+      '.K...K.',
+      'n.....n',
+      '.......',
+      '.......',
+    ],
+    hint: '王關！點亮露營車的三串燈籠，再烤四次點心',
+  },
+];
+LEVELS.push(...CAMP_LEVELS);
+
+// ---------- 第 49–57 章（241–285）：第 47–55 站（2026-12-13）----------
+// 使用者：「做多50關吧 然後不要一直重複太無聊的去看candycrush怎麽做」。照 Candy Crush 的做法：
+//   * 新機關兩種（一批最多 1–2 種）：第 241 關起「果醬」（Jam：配對碰到果醬就抹開，目標是抹滿整個盤面）、
+//     第 251 關起「蛋糕炸彈」（Cake Bomb：2×2、8 片，吃光炸掉整個盤面）。之後的章節新舊機關混著用，
+//     果醬蛋糕（蛋糕底下有果醬，炸開整個盤面都抹上）、蛋糕和糖霜 / 硬殼疊在一起。
+//   * 不套「前四關四種目標 + 王關」的固定模板：有的關一開始就送包在保鮮膜裡的特殊方塊（彩色炸彈、條紋），
+//     有的用傳送門把盤面分成上下兩塊、有的盤面底下鋪滿糖霜要往下挖、有的六種顏色；難度也有起伏
+//     （tests/sim.js 的 NEW_T：新機關第一關放鬆、每章中間有一關比較難、後面接一關喘口氣）。
+//   * 九站：草莓果園、開心農場、生日派對、魔法學校、海盜船、叢林探險、沙漠綠洲、水上樂園、電玩城（前面還有第 46 站後院露營）。
+const STRAWBERRY = [   // 草莓（第 241 關）
+  '..#.#..',
+  '..###..',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+  '..###..',
+  '...#...',
+];
+const BERRYBASKET = [   // 草莓籃（第 242 關）
+  '.#####.',
+  '.#...#.',
+  '.#...#.',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+  '.#####.',
+  '..###..',
+];
+const JAMJAR = [   // 果醬罐（第 243 關）
+  '.#####.',
+  '..###..',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+];
+const BERRYPIE = [   // 草莓派（第 244 關）
+  '.......',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+  '..###..',
+];
+const BERRYFIELD = [   // 草莓田（第 245 關）
+  '###.###',
+  '###.###',
+  '###.###',
+  '#######',
+  '#######',
+  '#######',
+  '###.###',
+  '###.###',
+  '###.###',
+];
+const BARN = [   // 穀倉（第 246 關）
+  '...#...',
+  '..###..',
+  '.#####.',
+  '#######',
+  '#######',
+  '##.#.##',
+  '##.#.##',
+  '#######',
+  '#######',
+];
+const COW = [   // 乳牛（第 247 關）
+  '#.....#',
+  '##...##',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+  '.##.##.',
+  '.##.##.',
+];
+const TRACTOR = [   // 拖拉機（第 248 關）
+  '###....',
+  '###....',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '###.###',
+  '###.###',
+  '.#...#.',
+];
+const COOP = [   // 雞舍（第 249 關）
+  '..###..',
+  '.#####.',
+  '#######',
+  '#.#.#.#',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '###.###',
+];
+const WINDMILL = [   // 風車（第 250 關）
+  '..###..',
+  '..###..',
+  '#######',
+  '#######',
+  '..###..',
+  '..###..',
+  '.#####.',
+  '.#####.',
+  '#######',
+];
+const PARTYHAT = [   // 派對帽（第 251 關）
+  '...#...',
+  '...#...',
+  '..###..',
+  '..###..',
+  '.#####.',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+];
+const GIFTPILE = [   // 禮物堆（第 252 關）
+  '.##.##.',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+  '###.###',
+  '#######',
+  '#######',
+  '#######',
+];
+const BALLOONS = [   // 氣球串（第 253 關）
+  '##...##',
+  '##...##',
+  '###.###',
+  '.#####.',
+  '..###..',
+  '...#...',
+  '..###..',
+  '.#####.',
+  '#######',
+];
+const CANDLES = [   // 生日蠟燭（第 254 關）
+  '.#.#.#.',
+  '.#.#.#.',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+  '..###..',
+];
+const BIGCAKE = [   // 生日大蛋糕（第 255 關）
+  '..###..',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const WAND = [   // 魔杖（第 256 關）
+  '####...',
+  '####...',
+  '####...',
+  '.####..',
+  '..####.',
+  '...####',
+  '....###',
+  '....###',
+  '....###',
+];
+const POTION = [   // 魔藥瓶（第 257 關）
+  '..###..',
+  '..###..',
+  '...#...',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+];
+const WIZHAT = [   // 巫師帽（第 258 關）
+  '...##..',
+  '..###..',
+  '..###..',
+  '.####..',
+  '.#####.',
+  '.......',
+  '#######',
+  '#######',
+  '#######',
+];
+const BROOM = [   // 飛天掃帚（第 259 關）
+  '#......',
+  '##.....',
+  '###....',
+  '.###...',
+  '..###..',
+  '..#####',
+  '..#####',
+  '..#####',
+  '...####',
+];
+const SPELLBOOK = [   // 魔法書（第 260 關）
+  '###.###',
+  '###.###',
+  '###.###',
+  '###.###',
+  '###.###',
+  '###.###',
+  '###.###',
+  '#######',
+  '#######',
+];
+const PIRATESHIP = [   // 海盜船（第 261 關）
+  '...#...',
+  '..###..',
+  '.#####.',
+  '...#...',
+  '#######',
+  '#######',
+  '.#####.',
+  '..###..',
+  '.......',
+];
+const TREASUREMAP = [   // 藏寶圖（第 262 關）
+  '#######',
+  '#.....#',
+  '#.###.#',
+  '#.#.#.#',
+  '#.###.#',
+  '#.....#',
+  '#######',
+  '#######',
+  '#######',
+];
+const PARROT = [   // 鸚鵡（第 263 關）
+  '..###..',
+  '.####..',
+  '#####..',
+  '.#####.',
+  '.######',
+  '..#####',
+  '..#####',
+  '...###.',
+  '...#.#.',
+];
+const CANNON = [   // 大砲（第 264 關）
+  '.......',
+  '###....',
+  '####...',
+  '#######',
+  '#######',
+  '#######',
+  '.######',
+  '.##.##.',
+  '.##.##.',
+];
+const TREASURE = [   // 寶箱（第 265 關）
+  '.#####.',
+  '#######',
+  '#######',
+  '#.###.#',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const BANANA = [   // 香蕉（第 266 關）
+  '#......',
+  '##.....',
+  '###....',
+  '.###...',
+  '.####..',
+  '..#####',
+  '..#####',
+  '...####',
+  '....###',
+];
+const VINES = [   // 藤蔓（第 267 關）
+  '#.#.#.#',
+  '#.#.#.#',
+  '#######',
+  '#.#.#.#',
+  '#.#.#.#',
+  '#######',
+  '#.#.#.#',
+  '#.#.#.#',
+  '#######',
+];
+const MONKEY = [   // 猴子（第 268 關）
+  '.#...#.',
+  '###.###',
+  '#######',
+  '#######',
+  '##.#.##',
+  '#######',
+  '.#####.',
+  '.#####.',
+  '..###..',
+];
+const TEMPLE = [   // 叢林神殿（第 269 關）
+  '...#...',
+  '..###..',
+  '..###..',
+  '.#####.',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const WATERFALL = [   // 瀑布（第 270 關）
+  '#######',
+  '#######',
+  '##...##',
+  '##...##',
+  '##...##',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const PYRAMID = [   // 金字塔（第 271 關）
+  '...#...',
+  '..###..',
+  '..###..',
+  '.#####.',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const CAMEL = [   // 駱駝（第 272 關）
+  '.......',
+  '.##.##.',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#.#.#.#',
+  '#.#.#.#',
+  '#.#.#.#',
+];
+const OASIS = [   // 綠洲（第 273 關）
+  '###.###',
+  '###.###',
+  '#######',
+  '##...##',
+  '##...##',
+  '#######',
+  '#######',
+  '###.###',
+  '###.###',
+];
+const SPHINX = [   // 人面獅身（第 274 關）
+  '###....',
+  '###....',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const SANDCASTLE = [   // 沙堡（第 275 關）
+  '#.#.#.#',
+  '#######',
+  '#######',
+  '.#####.',
+  '.##.##.',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+];
+const SWIMRING = [   // 泳圈（第 276 關）
+  '.......',
+  '.#####.',
+  '#######',
+  '##...##',
+  '##...##',
+  '##...##',
+  '#######',
+  '.#####.',
+  '.......',
+];
+const WATERSLIDE = [   // 滑水道（第 277 關）
+  '###....',
+  '####...',
+  '.####..',
+  '..####.',
+  '...####',
+  '...####',
+  '..####.',
+  '.####..',
+  '####...',
+];
+const WAVEPOOL = [   // 造浪池（第 278 關）
+  '#######',
+  '#######',
+  '.#####.',
+  '#######',
+  '#######',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+];
+const DIVING = [   // 跳水台（第 279 關）
+  '####...',
+  '####...',
+  '.###...',
+  '.###...',
+  '.#####.',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+];
+const WATERCASTLE = [   // 水上城堡（第 280 關）
+  '#.#.#.#',
+  '#######',
+  '#######',
+  '###.###',
+  '###.###',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const JOYSTICK = [   // 搖桿（第 281 關）
+  '..###..',
+  '..###..',
+  '...#...',
+  '...#...',
+  '.#####.',
+  '#######',
+  '#######',
+  '#######',
+  '.#####.',
+];
+const PINBALL = [   // 彈珠台（第 282 關）
+  '.#####.',
+  '#######',
+  '#######',
+  '##.#.##',
+  '#######',
+  '#######',
+  '###.###',
+  '##...##',
+  '#.....#',
+];
+const COINPUSHER = [   // 推幣機（第 283 關）
+  '#######',
+  '#######',
+  '#.....#',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const RACING = [   // 賽車跑道（第 284 關）
+  '.#####.',
+  '#######',
+  '##...##',
+  '##...##',
+  '##...##',
+  '##...##',
+  '#######',
+  '.#####.',
+  '.......',
+];
+const ARCADE = [   // 電玩大王（第 285 關）
+  '#######',
+  '#.###.#',
+  '#######',
+  '#######',
+  '##.#.##',
+  '#######',
+  '#######',
+  '#######',
+  '#######',
+];
+const MORE_LEVELS = [
+  {
+    id: 241, rows: 9, cols: 7, moves: 14, kinds: ['sloth', 'dog', 'egg', 'piggy'],
+    goal: { type: 'jam' }, stars: [23000, 46000, 69000],
+    mask: STRAWBERRY, jelly: null,
+    seed: 24126,
+    jam: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..***..',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '新機關！配對碰到果醬，整組都會抹上',
+  },
+  {
+    id: 242, rows: 9, cols: 7, moves: 17, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
+    goal: { type: 'jam' }, stars: [27000, 54000, 81000],
+    mask: BERRYBASKET, jelly: null,
+    seed: 24222,
+    obstacles: [
+      '.......',
+      '.L...L.',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '...|...',
+    ],
+    jam: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..***..',
+    ],
+    hint: '果醬上的條紋方塊，一發就抹一整排',
+  },
+  {
+    id: 243, rows: 9, cols: 7, moves: 26, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'snoopy'],
+    goal: { type: 'jam' }, stars: [33000, 66000, 99000],
+    mask: JAMJAR, jelly: null,
+    seed: 24322,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '1.....1',
+      '.11111.',
+    ],
+    jam: [
+      '.*****.',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hard: true,
+    hint: '果醬從罐口往下抹，罐底有糖霜',
+  },
+  {
+    id: 244, rows: 9, cols: 7, moves: 23, kinds: ['dog', 'sloth', 'egg', 'piggy', 'nyanko'],
+    goal: { type: 'order', orders: { wrap: 3 } }, stars: [18000, 36000, 54000],
+    mask: BERRYPIE, jelly: null,
+    seed: 24427,
+    obstacles: [
+      '.......',
+      '.......',
+      '.S...S.',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '做出三個包裝糖，草莓派就烤好了',
+  },
+  {
+    id: 245, rows: 9, cols: 7, moves: 32, kinds: ['sloth', 'egg', 'dog', 'moodeng', 'piggy'],
+    goal: { type: 'mix', jam: true, clear: ['lantern'] }, stars: [35000, 70000, 105000],
+    mask: BERRYFIELD, jelly: null,
+    seed: 24521,
+    obstacles: [
+      'm.....m',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      'n.....n',
+    ],
+    jam: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..***..',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '王關！果醬抹滿草莓田，點亮四角的燈籠',
+  },
+  {
+    id: 246, rows: 9, cols: 7, moves: 22, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
+    goal: { type: 'collect', items: { dog: 55 } }, stars: [16000, 32000, 48000],
+    mask: BARN, jelly: null,
+    seed: 24624,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '...S...',
+      '.......',
+      '.......',
+    ],
+    licorice: { rate: 0.08, max: 4 },
+    hint: '乾草一直掉下來，收集皮蛋',
+  },
+  {
+    id: 247, rows: 9, cols: 7, moves: 10, kinds: ['dog', 'egg', 'sloth', 'snoopy'],
+    goal: { type: 'jelly' }, stars: [14000, 28000, 42000],
+    mask: COW, jelly: [
+      '.......',
+      '.......',
+      '.22....',
+      '.22.11.',
+      '....11.',
+      '.11....',
+      '..1..2.',
+      '.......',
+      '.......',
+    ],
+    seed: 24725,
+    hint: '乳牛身上的斑點都是果凍',
+  },
+  {
+    id: 248, rows: 9, cols: 7, moves: 14, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko'],
+    goal: { type: 'order', orders: { stripe: 4 } }, stars: [12000, 24000, 36000],
+    mask: TRACTOR, jelly: null,
+    seed: 24821,
+    belts: [[[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6]]],
+    hint: '輸送帶一直轉，做出四個條紋方塊',
+  },
+  {
+    id: 249, rows: 9, cols: 7, moves: 10, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'clear', what: ['egg'] }, stars: [12000, 24000, 36000],
+    mask: COOP, jelly: null,
+    seed: 24928,
+    obstacles: [
+      '.......',
+      '.......',
+      '.U...U.',
+      '.......',
+      '.......',
+      '.U.U.U.',
+      '.......',
+      'L.....L',
+      '.......',
+    ],
+    hint: '雞舍裡的驚喜蛋，旁邊消三次就孵出來',
+  },
+  {
+    id: 250, rows: 9, cols: 7, moves: 16, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
+    goal: { type: 'mix', jam: true, clear: ['egg'] }, stars: [28000, 56000, 84000],
+    mask: WINDMILL, jelly: null,
+    seed: 25026,
+    obstacles: [
+      '...U...',
+      '.......',
+      'U.....U',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    jam: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..***..',
+    ],
+    hint: '王關！果醬抹滿風車，也打開驚喜蛋',
+  },
+  {
+    id: 251, rows: 9, cols: 7, moves: 10, kinds: ['sloth', 'dog', 'egg', 'snoopy'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [10000, 20000, 30000],
+    mask: PARTYHAT, jelly: null,
+    seed: 25127,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..ZZ...',
+      '..ZZ...',
+      '.......',
+      '.......',
+    ],
+    hint: '新機關！蛋糕旁邊配對，八片吃光就炸開',
+  },
+  {
+    id: 252, rows: 9, cols: 7, moves: 12, kinds: ['egg', 'sloth', 'dog', 'piggy', 'moodeng'],
+    goal: { type: 'jelly' }, stars: [22000, 44000, 66000],
+    mask: GIFTPILE, jelly: [
+      '.......',
+      '.11111.',
+      '1111111',
+      '11...11',
+      '11...11',
+      '.......',
+      '1111111',
+      '1111111',
+      '1111111',
+    ],
+    seed: 25221,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '..ZZ...',
+      '..ZZ...',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '炸開蛋糕，果凍一次清一大片',
+  },
+  {
+    id: 253, rows: 9, cols: 7, moves: 27, kinds: ['dog', 'sloth', 'egg', 'nyanko'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [17000, 34000, 51000],
+    mask: BALLOONS, jelly: null,
+    seed: 25326,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.W...W.',
+      '.......',
+      '.......',
+      '.......',
+      '.ZZ.ZZ.',
+      '.ZZ.ZZ.',
+    ],
+    hard: true,
+    hint: '兩個蛋糕，炸開一個另一個也會少好幾片',
+  },
+  {
+    id: 254, rows: 9, cols: 7, moves: 40, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko', 'moodeng'],
+    goal: { type: 'collect', items: { sloth: 45, dog: 45 } }, stars: [16000, 32000, 48000],
+    mask: CANDLES, jelly: null,
+    seed: 25427,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.B...B.',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '六種玩偶好難配，禮物裡有彩色炸彈',
+  },
+  {
+    id: 255, rows: 9, cols: 7, moves: 11, kinds: ['sloth', 'egg', 'dog', 'piggy', 'snoopy'],
+    goal: { type: 'mix', jam: true, clear: ['cake'] }, stars: [26000, 52000, 78000],
+    mask: BIGCAKE, jelly: null,
+    seed: 25525,
+    obstacles: [
+      '.......',
+      '.......',
+      '.L...L.',
+      '.......',
+      '..ZZ...',
+      '..ZZ...',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    jam: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..**...',
+      '..**...',
+      '..**...',
+      '.......',
+      '.......',
+    ],
+    cake: { hp: 10 },
+    hint: '王關！果醬蛋糕炸開，整個盤面都抹上',
+  },
+  {
+    id: 256, rows: 9, cols: 7, moves: 17, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [19000, 38000, 57000],
+    mask: WAND, jelly: [
+      '2222...',
+      '1111...',
+      '.......',
+      '.1111..',
+      '..1111.',
+      '...1111',
+      '....111',
+      '....111',
+      '....111',
+    ],
+    seed: 25626,
+    hint: '魔杖上都是果凍，從星星一路清下來',
+  },
+  {
+    id: 257, rows: 9, cols: 7, moves: 16, kinds: ['egg', 'dog', 'sloth', 'moodeng'],
+    goal: { type: 'clear', what: ['shell'] }, stars: [16000, 32000, 48000],
+    mask: POTION, jelly: null,
+    seed: 25722,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '...W...',
+      '.-...|.',
+      '.......',
+      '.......',
+      '..XXX..',
+      '.XYYYX.',
+    ],
+    hint: '瓶底的硬殼要用特效打，保鮮膜裡就有',
+  },
+  {
+    id: 258, rows: 9, cols: 7, moves: 17, kinds: ['sloth', 'dog', 'egg', 'snoopy'],
+    goal: { type: 'dino', count: 2 }, stars: [12000, 24000, 36000],
+    mask: WIZHAT, jelly: null,
+    seed: 25821,
+    obstacles: [
+      '.......',
+      '...D...',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    portals: [[4, 1, 6, 1], [4, 2, 6, 2], [4, 3, 6, 3], [4, 4, 6, 4], [4, 5, 6, 5]],
+    dinos: { onBoard: 1, rate: 0.35 },
+    hint: '龍龍從帽子掉進魔法門，從帽沿出來',
+  },
+  {
+    id: 259, rows: 9, cols: 7, moves: 40, kinds: ['dog', 'sloth', 'egg', 'piggy', 'nyanko'],
+    goal: { type: 'order', orders: { combo: 2 } }, stars: [37000, 74000, 111000],
+    mask: BROOM, jelly: null,
+    seed: 25921,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '....-..',
+      '....|..',
+      '.......',
+      '.......',
+    ],
+    hard: true,
+    hint: '兩個特殊方塊換在一起，打出兩次組合',
+  },
+  {
+    id: 260, rows: 9, cols: 7, moves: 20, kinds: ['sloth', 'dog', 'egg', 'moodeng'],
+    goal: { type: 'mix', clear: ['cake', 'shell'] }, stars: [17000, 34000, 51000],
+    mask: SPELLBOOK, jelly: null,
+    seed: 26026,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      'XZZXZZX',
+      'XZZYZZX',
+    ],
+    hint: '王關！炸開兩個蛋糕，打破書底的硬殼',
+  },
+  {
+    id: 261, rows: 9, cols: 7, moves: 16, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'collect', items: { egg: 50 } }, stars: [11000, 22000, 33000],
+    mask: PIRATESHIP, jelly: null,
+    seed: 26123,
+    belts: [[[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6]]],
+    hint: '海浪把船上的玩偶推來推去',
+  },
+  {
+    id: 262, rows: 9, cols: 7, moves: 10, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
+    goal: { type: 'clear', what: ['gate'] }, stars: [7000, 14000, 21000],
+    mask: TREASUREMAP, jelly: null,
+    seed: 26225,
+    obstacles: [
+      '.......',
+      '.......',
+      '...Q...',
+      '.......',
+      '...Q...',
+      '.......',
+      '.T...T.',
+      '.......',
+      '.......',
+    ],
+    tickets: { rate: 0.1, max: 3 },
+    hint: '消掉帶車票的玩偶，打開地圖中間的票閘',
+  },
+  {
+    id: 263, rows: 9, cols: 7, moves: 16, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'jam' }, stars: [24000, 48000, 72000],
+    mask: PARROT, jelly: null,
+    seed: 26324,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '......L',
+      '...L...',
+      '....L..',
+      '.......',
+      '.......',
+    ],
+    jam: [
+      '.......',
+      '.......',
+      '**.....',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hard: true,
+    hint: '鸚鵡的嘴巴沾了果醬，抹滿整隻鸚鵡',
+  },
+  {
+    id: 264, rows: 9, cols: 7, moves: 29, kinds: ['dog', 'sloth', 'egg', 'piggy', 'moodeng'],
+    goal: { type: 'order', orders: { stripe: 3, wrap: 2 } }, stars: [21000, 42000, 63000],
+    mask: CANNON, jelly: null,
+    seed: 26424,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.....C.',
+      '......C',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '大砲裝滿條紋和包裝糖，準備發射',
+  },
+  {
+    id: 265, rows: 9, cols: 7, moves: 14, kinds: ['sloth', 'dog', 'egg', 'moodeng'],
+    goal: { type: 'mix', dinos: 3, clear: ['lantern'] }, stars: [31000, 62000, 93000],
+    mask: TREASURE, jelly: null,
+    seed: 26522,
+    obstacles: [
+      '...D...',
+      'm.....m',
+      '.......',
+      '.......',
+      '.......',
+      '.n...n.',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    dinos: { onBoard: 1, rate: 0.35 },
+    hint: '王關！把龍龍救出寶箱，也點亮燈籠',
+  },
+  {
+    id: 266, rows: 9, cols: 7, moves: 10, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [6000, 12000, 18000],
+    mask: BANANA, jelly: null,
+    seed: 26627,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '...ZZ..',
+      '...ZZ..',
+      '.......',
+      '.......',
+    ],
+    licorice: { rate: 0.06, max: 3 },
+    hint: '香蕉上放了蛋糕，小心甘草掉下來',
+  },
+  {
+    id: 267, rows: 9, cols: 7, moves: 32, kinds: ['dog', 'sloth', 'egg', 'piggy'],
+    goal: { type: 'clear', what: ['cage'] }, stars: [20000, 40000, 60000],
+    mask: VINES, jelly: null,
+    seed: 26726,
+    obstacles: [
+      '.......',
+      '.......',
+      '.L.L.L.',
+      '.......',
+      '.......',
+      '.L.L.L.',
+      '.......',
+      '.......',
+      '.L.L.L.',
+    ],
+    hint: '藤蔓纏住了玩偶，同色配對解開',
+  },
+  {
+    id: 268, rows: 9, cols: 7, moves: 12, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [16000, 32000, 48000],
+    mask: MONKEY, jelly: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '1111111',
+      '.11111.',
+      '.11111.',
+      '..111..',
+    ],
+    seed: 26825,
+    obstacles: [
+      '.......',
+      '.......',
+      '.a...b.',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    jar: { need: 5 },
+    hint: '蜂蜜罐裝滿會爆開，幫忙清果凍',
+  },
+  {
+    id: 269, rows: 9, cols: 7, moves: 14, kinds: ['egg', 'sloth', 'dog', 'snoopy'],
+    goal: { type: 'clear', what: ['frost'] }, stars: [13000, 26000, 39000],
+    mask: TEMPLE, jelly: null,
+    seed: 26928,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '...3...',
+      '..232..',
+      '1123211',
+    ],
+    hard: true,
+    hint: '神殿的糖霜一層一層，往下挖',
+  },
+  {
+    id: 270, rows: 9, cols: 7, moves: 33, kinds: ['sloth', 'dog', 'egg', 'piggy', 'moodeng'],
+    goal: { type: 'mix', items: { sloth: 60 }, clear: ['cake'] }, stars: [17000, 34000, 51000],
+    mask: WATERFALL, jelly: null,
+    seed: 27022,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..ZZ...',
+      '..ZZ...',
+    ],
+    portals: [[1, 2, 5, 2], [1, 3, 5, 3], [1, 4, 5, 4]],
+    hint: '王關！瀑布底下有蛋糕，也收集薯餅',
+  },
+  {
+    id: 271, rows: 9, cols: 7, moves: 23, kinds: ['sloth', 'dog', 'egg', 'piggy'],
+    goal: { type: 'order', orders: { bomb: 2 } }, stars: [24000, 48000, 72000],
+    mask: PYRAMID, jelly: null,
+    seed: 27124,
+    hint: '五個連一排，做出兩個彩色炸彈',
+  },
+  {
+    id: 272, rows: 9, cols: 7, moves: 19, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'jam' }, stars: [28000, 56000, 84000],
+    mask: CAMEL, jelly: null,
+    seed: 27227,
+    jam: [
+      '.......',
+      '.**.**.',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '駝峰沾了果醬，一路抹到腳',
+  },
+  {
+    id: 273, rows: 9, cols: 7, moves: 27, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'nyanko'],
+    goal: { type: 'jelly' }, stars: [22000, 44000, 66000],
+    mask: OASIS, jelly: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '1111111',
+      '1111111',
+      '111.111',
+      '111.111',
+    ],
+    seed: 27325,
+    portals: [[2, 2, 5, 2], [2, 3, 5, 3], [2, 4, 5, 4]],
+    hint: '水從傳送門流下去，清掉綠洲的果凍',
+  },
+  {
+    id: 274, rows: 9, cols: 7, moves: 28, kinds: ['dog', 'sloth', 'egg', 'moodeng', 'snoopy'],
+    goal: { type: 'clear', what: ['shell'] }, stars: [19000, 38000, 57000],
+    mask: SPHINX, jelly: null,
+    seed: 27421,
+    obstacles: [
+      '.......',
+      '.......',
+      '....A..',
+      '......A',
+      '.......',
+      '.......',
+      '.......',
+      '..X.X..',
+      '.YXYXY.',
+    ],
+    alarm: { timer: 12 },
+    hard: true,
+    hint: '鬧鐘響之前，用特效打破硬殼',
+  },
+  {
+    id: 275, rows: 9, cols: 7, moves: 12, kinds: ['sloth', 'dog', 'egg', 'nyanko'],
+    goal: { type: 'mix', dinos: 3, bakes: 3 }, stars: [26000, 52000, 78000],
+    mask: SANDCASTLE, jelly: null,
+    seed: 27527,
+    obstacles: [
+      '.......',
+      '...D...',
+      '.......',
+      '.K...K.',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    dinos: { onBoard: 1, rate: 0.35 },
+    hint: '王關！烤三盤點心，也帶三隻龍龍出城堡',
+  },
+  {
+    id: 276, rows: 9, cols: 7, moves: 22, kinds: ['dog', 'egg', 'sloth', 'piggy'],
+    goal: { type: 'jelly' }, stars: [23000, 46000, 69000],
+    mask: SWIMRING, jelly: [
+      '.......',
+      '.11111.',
+      '2222222',
+      '.......',
+      '.......',
+      '.......',
+      '2222222',
+      '.11111.',
+      '.......',
+    ],
+    seed: 27623,
+    hint: '泳圈上的果凍，有的有兩層',
+  },
+  {
+    id: 277, rows: 9, cols: 7, moves: 10, kinds: ['sloth', 'egg', 'dog', 'nyanko'],
+    goal: { type: 'clear', what: ['cake'] }, stars: [9000, 18000, 27000],
+    mask: WATERSLIDE, jelly: null,
+    seed: 27723,
+    obstacles: [
+      '.......',
+      '.......',
+      '..W....',
+      '.......',
+      '....ZZ.',
+      '....ZZ.',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    hint: '滑水道上有蛋糕，包裝糖一炸少好幾片',
+  },
+  {
+    id: 278, rows: 9, cols: 7, moves: 20, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'snoopy'],
+    goal: { type: 'jam' }, stars: [38000, 76000, 114000],
+    mask: WAVEPOOL, jelly: null,
+    seed: 27827,
+    jam: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '*.....*',
+    ],
+    belts: [[[4, 0], [4, 1], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6]], [[7, 6], [7, 5], [7, 4], [7, 3], [7, 2], [7, 1], [7, 0]]],
+    hint: '浪一直推，把果醬抹滿泳池',
+  },
+  {
+    id: 279, rows: 9, cols: 7, moves: 18, kinds: ['egg', 'sloth', 'dog', 'piggy'],
+    goal: { type: 'dino', count: 3 }, stars: [18000, 36000, 54000],
+    mask: DIVING, jelly: null,
+    seed: 27922,
+    obstacles: [
+      '.D.....',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    dinos: { onBoard: 1, rate: 0.35 },
+    hint: '龍龍從跳水台跳進泳池',
+  },
+  {
+    id: 280, rows: 9, cols: 7, moves: 15, kinds: ['sloth', 'dog', 'egg', 'piggy', 'nyanko'],
+    goal: { type: 'mix', jelly: true, clear: ['balloon'] }, stars: [16000, 32000, 48000],
+    mask: WATERCASTLE, jelly: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '1111111',
+      '1111111',
+      '1111111',
+      '.......',
+    ],
+    seed: 28025,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.O.O.O.',
+    ],
+    hint: '王關！放走熱氣球，也清掉果凍',
+  },
+  {
+    id: 281, rows: 9, cols: 7, moves: 14, kinds: ['dog', 'sloth', 'egg', 'snoopy'],
+    goal: { type: 'order', orders: { fish: 4 } }, stars: [13000, 26000, 39000],
+    mask: JOYSTICK, jelly: null,
+    seed: 28124,
+    hint: '四顆排成田字，做出四隻飛天玩偶',
+  },
+  {
+    id: 282, rows: 9, cols: 7, moves: 25, kinds: ['sloth', 'dog', 'egg', 'moodeng', 'piggy'],
+    goal: { type: 'mix', clear: ['lantern', 'shell'] }, stars: [15000, 30000, 45000],
+    mask: PINBALL, jelly: null,
+    seed: 28232,
+    obstacles: [
+      '.m...m.',
+      '.......',
+      '.......',
+      'o.....o',
+      '.......',
+      '.......',
+      'n.....n',
+      'X.....X',
+      'Y.....Y',
+    ],
+    belts: [[[5, 0], [5, 1], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6]]],
+    hard: true,
+    hint: '點亮三串燈籠，也用特效打破下面的硬殼',
+  },
+  {
+    id: 283, rows: 9, cols: 7, moves: 10, kinds: ['egg', 'sloth', 'dog', 'nyanko'],
+    goal: { type: 'mix', clear: ['cake', 'gate'] }, stars: [13000, 26000, 39000],
+    mask: COINPUSHER, jelly: null,
+    seed: 28333,
+    obstacles: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '..ZZ...',
+      'Q.ZZ.Q.',
+    ],
+    tickets: { rate: 0.1, max: 3 },
+    cake: { hp: 10 },
+    hint: '車票飛去票閘，也要炸開蛋糕',
+  },
+  {
+    id: 284, rows: 9, cols: 7, moves: 23, kinds: ['sloth', 'dog', 'egg', 'piggy'],
+    goal: { type: 'jam' }, stars: [27000, 54000, 81000],
+    mask: RACING, jelly: null,
+    seed: 28421,
+    jam: [
+      '...*...',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+    ],
+    belts: [[[1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [2, 6], [3, 6], [4, 6], [5, 6], [6, 6], [6, 5], [6, 4], [6, 3], [6, 2], [6, 1], [6, 0], [5, 0], [4, 0], [3, 0], [2, 0]]],
+    hint: '賽道一直轉，把果醬抹滿整條賽道',
+  },
+  {
+    id: 285, rows: 9, cols: 7, moves: 19, kinds: ['sloth', 'dog', 'egg', 'piggy', 'snoopy'],
+    goal: { type: 'mix', jam: true, clear: ['cake'] }, stars: [35000, 70000, 105000],
+    mask: ARCADE, jelly: null,
+    seed: 28523,
+    obstacles: [
+      '.......',
+      '.......',
+      '...B...',
+      '.......',
+      '.......',
+      '.ZZ.ZZ.',
+      '.ZZ.ZZ.',
+      '.......',
+      '.......',
+    ],
+    jam: [
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.......',
+      '.**....',
+      '.**....',
+      '.**....',
+      '.......',
+    ],
+    hint: '王關！果醬蛋糕炸開，再炸另一個蛋糕',
+  },
+];
+LEVELS.push(...MORE_LEVELS);
+
 // ---------- 規則（js/main.js 和 tests/sim.bots.js 都用這幾個，模擬才會跟真的玩法一模一樣）----------
 // Candy Crush 的過關和星星：
 //   所有關卡：目標一達成就結束（分數關的目標 = stars[0]）→ 目標關分數還不到 stars[0] 就先補到 stars[0]
@@ -7631,6 +9199,13 @@ export function isScoreLevel(L) {
 //                                  三把火烤一次：橫直各一條；烤箱不會消失）
 //   tickets: { rate, max }         補位時掉下帶車票的方塊（票閘還關著才會掉，盤面上最多 max 張）
 //   jar: { need }                  蜂蜜罐要裝幾格（3–9，預設 6）
+//   hard: true                     困難關卡（照 Candy Crush 的 Hard Level）：地圖上的按鈕是紫色，開始卡寫「困難關卡」；
+//                                  平衡目標在 tests/sim.js 的 HARD_T（比同一章前後的關難一點）
+//   第 241 關起（2026-12，照 Candy Crush 的 Jam / Cake Bomb）：
+//   jam: [...]                     果醬（跟 jelly 一樣每一列一個字串，'*' = 一開始就有果醬）：配對裡有一格有果醬，整組都抹上；
+//                                  從果醬格發動的特效（和果醬上的組合技）打到的格子也都抹上。目標 'jam' = 整個盤面抹滿
+//   obstacles 再加 Z：蛋糕炸彈（四個 Z 排成 2×2 是一個；旁邊配對或特效打到一格少一片，8 片吃光就炸掉整個盤面）
+//   cake: { hp }                   蛋糕炸彈有幾片（4–12，預設 8）
 // 目標 goal.type：
 //   'collect' { items }、'jelly'、'score'（原本的三種）
 //   'dino' { count }                       救出 count 隻龍龍
@@ -7640,9 +9215,11 @@ export function isScoreLevel(L) {
 //   'chocoGot' { count }                   收集巧克力：一共打掉 count 塊巧克力
 //   'clear' 第 131 關起還可以寫 'gate' 'balloon' 'jar' 'egg' 'lantern'（打開全部票閘 / 熱氣球全部飄走 / …）
 //   'bake' { count }                       烤箱一共烤 count 次
-//   'mix' { items?, jelly?, dinos?, clear?, orders?, chocoGot?, bakes? }   王關：好幾個目標同時達成
-const GOAL_TYPES = ['collect', 'jelly', 'dino', 'clear', 'order', 'chocoGot', 'bake', 'mix'];
-export const CLEAR_KINDS = ['frost', 'choco', 'cage', 'shell', 'gate', 'balloon', 'jar', 'egg', 'lantern'];
+//   'jam'                                  第 241 關起：整個盤面抹滿果醬
+//   'clear' 第 251 關起還可以寫 'cake'（炸掉全部蛋糕炸彈）
+//   'mix' { items?, jelly?, jam?, dinos?, clear?, orders?, chocoGot?, bakes? }   王關：好幾個目標同時達成
+const GOAL_TYPES = ['collect', 'jelly', 'dino', 'clear', 'order', 'chocoGot', 'bake', 'jam', 'mix'];
+export const CLEAR_KINDS = ['frost', 'choco', 'cage', 'shell', 'gate', 'balloon', 'jar', 'egg', 'lantern', 'cake'];
 export const ORDER_SPECIALS = ['stripe', 'wrap', 'bomb', 'fish'];
 export const isOrderKey = w => w === 'combo' || ORDER_SPECIALS.includes(w)
   || (/^[a-z]+\+[a-z]+$/.test(w) && w.split('+').every(x => ORDER_SPECIALS.includes(x)) && w.split('+').sort().join('+') === w);
@@ -7651,6 +9228,7 @@ export function goalParts(L) {
   const items = g.type === 'collect' || g.type === 'mix' ? g.items || {} : {};
   for (const [id, n] of Object.entries(items)) out.push({ kind: 'collect', id, need: n });
   if (g.type === 'jelly' || (g.type === 'mix' && g.jelly)) out.push({ kind: 'jelly' });
+  if (g.type === 'jam' || (g.type === 'mix' && g.jam)) out.push({ kind: 'jam' });
   const dinos = g.type === 'dino' ? g.count : g.type === 'mix' ? g.dinos : 0;
   if (dinos > 0) out.push({ kind: 'dino', need: dinos });
   for (const w of (g.type === 'clear' ? g.what : g.type === 'mix' ? g.clear : null) || []) out.push({ kind: w });
@@ -7675,6 +9253,8 @@ export function mechOpts(L) {
   if (L.pot) o.pot = { ...L.pot };
   if (L.tickets) o.tickets = { ...L.tickets };
   if (L.jar) o.jar = { ...L.jar };
+  if (Array.isArray(L.jam)) o.jam = L.jam;
+  if (L.cake) o.cake = { ...L.cake };
   const d = goalParts(L).find(p => p.kind === 'dino');
   if (d) o.dinos = { total: d.need, onBoard: 2, rate: 0.35, ...(L.dinos || {}) };
   return o;
@@ -7685,6 +9265,8 @@ export function partLeft(part, stats, kindOf) {
   switch (part.kind) {
     case 'collect': return Math.max(0, part.need - ((st.cleared || {})[kindOf(part.id)] || 0));
     case 'jelly': return Math.max(0, st.jellyLeft | 0);
+    case 'jam': return Math.max(0, st.jamLeft | 0);
+    case 'cake': return Math.max(0, st.cakeLeft | 0);
     case 'dino': return Math.max(0, part.need - (st.dinosOut | 0));
     case 'frost': return Math.max(0, st.frostLeft | 0);
     case 'choco': return Math.max(0, st.chocoLeft | 0);
@@ -7740,6 +9322,7 @@ export function validateLevels(levels = LEVELS, pieceIds = ALL_IDS) {
     else seenSeeds.add(L.seed);
     if (L.antiCascade != null && !(typeof L.antiCascade === 'number' && L.antiCascade >= 0 && L.antiCascade <= 1)) bad(`antiCascade 要在 0–1：${L.antiCascade}`);
     if (L.hint != null && (typeof L.hint !== 'string' || !L.hint.trim() || L.hint.length > 30)) bad('hint 要是一句短短的字');
+    if (L.hard != null && L.hard !== true) bad('hard 只能寫 true（困難關卡）');
 
     // kinds
     const kinds = Array.isArray(L.kinds) ? L.kinds : [];
@@ -7814,21 +9397,23 @@ export function validateLevels(levels = LEVELS, pieceIds = ALL_IDS) {
       if (layers) bad('collect 關不要放果凍（目標面板不會顯示）');
     } else if (g.type === 'jelly') {
       if (!layers) bad('jelly 關卻沒有果凍');
+    } else if (g.type === 'jam') {
+      if (layers) bad('jam 關不要放果凍（果凍和果醬會疊在一起看不清楚）');
     } else if (!['dino', 'clear', 'order', 'chocoGot', 'bake', 'mix'].includes(g.type)) {
       bad(`不認識的目標類型：${g.type}`);
     }
 
     // 盤面機關
     const obs = L.obstacles;
-    const has = { L: 0, C: 0, S: 0, D: 0, E: 0, A: 0, P: 0, frost: 0, shell: 0, gift: 0, gate: 0, T: 0, O: 0, jar: 0, U: 0, K: 0 };
+    const has = { L: 0, C: 0, S: 0, D: 0, E: 0, A: 0, P: 0, frost: 0, shell: 0, gift: 0, gate: 0, T: 0, O: 0, jar: 0, U: 0, K: 0, Z: 0 };
     const strings = {};
-    const NEWFIX = 'GQabcdUmnopK', FIXED = '123CXYP' + NEWFIX;
+    const NEWFIX = 'GQabcdUmnopKZ', FIXED = '123CXYP' + NEWFIX;
     if (obs != null) {
       if (!Array.isArray(obs) || obs.length !== ROWS || !obs.every(r => typeof r === 'string' && r.length === COLS)) bad(`obstacles 要是 ${ROWS} 個長度 ${COLS} 的字串`);
       else for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
         const ch = obs[r][c];
         if (ch === '.') continue;
-        if (!'LCSDEA123XYP-|WBGQTOabcdUmnopK'.includes(ch)) { bad(`obstacles (${r},${c}) 不認識的字 '${ch}'`); continue; }
+        if (!'LCSDEA123XYP-|WBGQTOabcdUmnopKZ'.includes(ch)) { bad(`obstacles (${r},${c}) 不認識的字 '${ch}'`); continue; }
         if (!isCell(r, c)) { bad(`obstacles (${r},${c}) 放在洞上`); continue; }
         if ('123'.includes(ch)) has.frost += +ch; else if ('XY'.includes(ch)) has.shell += ch === 'Y' ? 2 : 1; else if ('-|WB'.includes(ch)) has.gift++;
         else if ('GQ'.includes(ch)) has.gate += ch === 'Q' ? 2 : 1; else if ('abcd'.includes(ch)) has.jar++;
@@ -7842,6 +9427,31 @@ export function validateLevels(levels = LEVELS, pieceIds = ALL_IDS) {
         if ('XY'.includes(ch) && isCell(r + 1, c) && !'123CXY'.includes(obs[r + 1][c])) bad(`obstacles (${r},${c}) 硬殼底下還有空格子`);
         if (ch === 'P' && isCell(r + 1, c) && !'123CXYP'.includes(obs[r + 1][c])) bad(`obstacles (${r},${c}) 巧克力壺底下還有空格子`);
       }
+    }
+    // 蛋糕炸彈：Z 一定要四個排成 2×2（左上角開始數，不能重疊）
+    if (has.Z && Array.isArray(obs)) {
+      const used = new Set();
+      for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        if (obs[r][c] !== 'Z' || used.has(r * COLS + c)) continue;
+        const quad = [[r, c], [r, c + 1], [r + 1, c], [r + 1, c + 1]];
+        if (!quad.every(([y, x]) => y < ROWS && x < COLS && obs[y][x] === 'Z' && !used.has(y * COLS + x))) { bad(`蛋糕炸彈 (${r},${c}) 要四個 Z 排成 2×2`); continue; }
+        quad.forEach(([y, x]) => used.add(y * COLS + x));
+      }
+    }
+    if (L.cake != null && !(Number.isInteger(L.cake.hp) && L.cake.hp >= 4 && L.cake.hp <= 12)) bad('cake 要 { hp: 4–12 }');
+    if (L.cake != null && !has.Z) bad('有 cake 設定，盤面上卻沒有蛋糕炸彈（Z）');
+    // 果醬
+    let jamN = 0;
+    if (L.jam != null) {
+      if (!Array.isArray(L.jam) || L.jam.length !== ROWS || !L.jam.every(r => typeof r === 'string' && r.length === COLS)) bad(`jam 要是 ${ROWS} 個長度 ${COLS} 的字串`);
+      else for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+        const ch = L.jam[r][c];
+        if (ch === '.') continue;
+        if (ch !== '*') { bad(`jam (${r},${c}) 只能是 . 或 *，現在是 '${ch}'`); continue; }
+        if (!isCell(r, c)) { bad(`jam (${r},${c}) 放在洞上`); continue; }
+        jamN++;
+      }
+      if (L.jam && !goalParts(L).some(q => q.kind === 'jam')) bad('盤面上有果醬，目標卻沒有抹果醬');
     }
     for (const q of L.portals || []) {
       if (!Array.isArray(q) || q.length !== 4 || !isCell(q[0], q[1]) || !isCell(q[2], q[3])) bad(`portal ${JSON.stringify(q)} 要在格子上`);
@@ -7863,7 +9473,7 @@ export function validateLevels(levels = LEVELS, pieceIds = ALL_IDS) {
           used.add(id);
           if (k && Math.abs(r - b[k - 1][0]) + Math.abs(c - b[k - 1][1]) !== 1) bad(`${nm} 的 (${b[k - 1].join(',')}) → (${r},${c}) 沒有挨著`);
           const ch = Array.isArray(obs) && obs[r] ? obs[r][c] : '.';
-          if (ch && 'L123CXYP-|WBGQabcdUmnopK'.includes(ch)) bad(`${nm} 的 (${r},${c}) 上面有不會動的東西 '${ch}'`);
+          if (ch && 'L123CXYP-|WBGQabcdUmnopKZ'.includes(ch)) bad(`${nm} 的 (${r},${c}) 上面有不會動的東西 '${ch}'`);
         });
       });
     }
@@ -7898,11 +9508,16 @@ export function validateLevels(levels = LEVELS, pieceIds = ALL_IDS) {
       if (part.kind === 'jar' && !has.jar) bad('要裝滿蜂蜜罐，盤面上卻沒有蜂蜜罐');
       if (part.kind === 'egg' && !has.U) bad('要孵驚喜蛋，盤面上卻沒有驚喜蛋');
       if (part.kind === 'lantern' && !Object.keys(strings).length) bad('要點燈籠，盤面上卻沒有燈籠');
+      if (part.kind === 'cake' && !has.Z) bad('要炸蛋糕，盤面上卻沒有蛋糕炸彈');
+      if (part.kind === 'jam') {
+        if (!jamN) bad('要抹果醬，盤面上卻沒有果醬');
+        if (has.P || has.gate || has.jar || has.O || has.D) bad('果醬關不要放巧克力壺 / 票閘 / 蜂蜜罐 / 熱氣球 / 龍龍（那些格子抹不到果醬）');
+      }
       if (part.kind === 'bake') {
         if (!(Number.isInteger(part.need) && part.need > 0 && part.need <= 12)) bad('烤箱的次數要 1–12');
         if (!has.K) bad('要烤東西，盤面上卻沒有烤箱');
       }
-      if (!['collect', 'jelly', 'dino', 'order', 'chocoGot', 'bake', 'score'].includes(part.kind) && !CLEAR_KINDS.includes(part.kind)) bad(`不認識的清除目標：${part.kind}`);
+      if (!['collect', 'jelly', 'jam', 'dino', 'order', 'chocoGot', 'bake', 'score'].includes(part.kind) && !CLEAR_KINDS.includes(part.kind)) bad(`不認識的清除目標：${part.kind}`);
       if (part.kind === 'collect' && !kinds.includes(part.id)) bad(`collect 的 ${part.id} 不在 kinds 裡`);
       if (part.kind === 'order') {
         if (!isOrderKey(part.what)) bad(`不認識的訂單：${part.what}`);

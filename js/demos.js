@@ -297,6 +297,34 @@ export const DEMO = {
     ],
     still: 'steps',
   },
+  // 第 241 關起（2026-12）
+  // 果醬：最左邊一排有果醬。先在右上角配一組（沒碰到果醬）✕ 不會抹開；再在左邊配一組（碰到果醬）✓ 整組抹上。目標「還差」20 → 18
+  jam: {
+    kinds: [0, 1, 2, 5],
+    layout: ['1 2 0 0 5', '2 5 1 2 0', '5 5 1 0 2', '0 1 5 0 1', '2 0 2 1 2'],
+    opts: { ...CLEAN, jam: ['*....', '*....', '*....', '*....', '*....'] },
+    seeds: [1, 2, 3, 4, 5, 6, 7, 9, 10, 12],
+    chip: { icon: 'jam', val: s => s.jamLeft },
+    steps: [
+      { a: at(0, 4), b: at(1, 4), mark: { t: 'x', at: at(0, 3) }, ok: (s0, s1) => s1.jamLeft === s0.jamLeft },
+      { a: at(2, 2), b: at(3, 2), mark: { t: 'ok', at: at(2, 2) }, ok: (s0, s1) => s1.jamLeft === s0.jamLeft - 2 },
+    ],
+    still: 'steps',
+  },
+  // 蛋糕炸彈：這個蛋糕只剩兩片（引擎選項 cake.hp 2）。旁邊配一次少一片，再配一次吃光，整個盤面炸開。目標「還差」1 → 0
+  cake: {
+    kinds: [0, 2, 4, 6],
+    layout: ['4 6 0 0 6', '6 2 4 2 0', '2 6 0 4 6', '0 4 2 2 4', '6 0 4 6 2'],
+    obstacles: ['.....', '.ZZ..', '.ZZ..', '.....', '.....'],
+    opts: { ...CLEAN, cake: { hp: 2 } },
+    seeds: range(1, 10),
+    chip: { icon: 'cake', val: s => s.cakeLeft },
+    steps: [
+      { a: at(0, 4), b: at(1, 4), ok: (s0, s1, res) => s1.cakeLeft === 1 && res.events.some(e => e.t === 'clear' && (e.blockerHits || []).some(b => b.block === 'cake' && b.left === 1)) },
+      { a: at(3, 4), b: at(4, 4), mark: { t: 'ok', at: at(2, 2) }, ok: (s0, s1) => s1.cakeLeft === 0 && s1.prog.cakesBlown === 1 },
+    ],
+    still: 'steps',
+  },
 };
 
 // 一張小卡的每一段（大部分只有一段）

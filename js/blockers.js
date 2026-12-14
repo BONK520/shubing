@@ -597,7 +597,7 @@ export function paintOrder(g, S, what) {
 }
 
 // DOM 用的小圖（目標圖示、教學小卡）：type = 'cage' | 'frost' | 'frost2' | 'frost3' | 'choco' | 'swirl' | 'alarm' | 'shell' | 'shell2' | 'pot' | 'exit' | 'portal' | 'o-<訂單>'
-//   第131關起：'gate' | 'gate2' | 'ticket' | 'balloon' | 'jar' | 'surprise' | 'lantern' | 'oven'
+//   第131關起：'gate' | 'gate2' | 'ticket' | 'balloon' | 'jar' | 'surprise' | 'lantern' | 'oven'；第241關起：'cake' | 'jam'
 export function blockerCanvas(type, px) {
   const c = document.createElement('canvas');
   c.width = c.height = Math.max(8, Math.round(px));
@@ -637,6 +637,8 @@ export function blockerCanvas(type, px) {
   else if (type === 'surprise') paintSurprise(g, S, 3);
   else if (type === 'lantern') paintLantern(g, S, 1);
   else if (type === 'oven') paintOven(g, S, 2);
+  else if (type === 'cake') paintCake(g, S, 6);
+  else if (type === 'jam') paintJamJar(g, S);
   else if (type === 'exit') paintExitArrow(g, S);
   else if (type === 'portal') paintPortalIcon(g, S);
   else if (type === 'belt') paintBeltIcon(g, S);
@@ -879,8 +881,121 @@ export function paintOven(g, S, hp = 0) {
   }
 }
 
+// ================= 第241關起（2026-12，照 Candy Crush 的 Cake Bomb / Jam）=================
+// ---------------- 蛋糕炸彈：盤子上一個圓蛋糕（從上面看），切成 8 片，被打一下少一片（hp = 還剩幾片）----------------
+// 畫在 S×S 的正方形裡（盤面上是兩格 × 兩格那麼大）；吃掉的那幾片露出盤子和一點蛋糕屑，最後幾片時蛋糕會冒出一點火花
+export function paintCake(g, S, hp = 8, total = 8) {
+  const n = Math.max(1, total | 0), left = Math.max(0, Math.min(n, hp | 0));
+  const cx = S * 0.5, cy = S * 0.5, R = S * 0.39;
+  // 影子往右下
+  g.fillStyle = 'rgba(70,20,40,0.28)';
+  g.beginPath(); g.ellipse(cx + S * 0.035, cy + S * 0.05, S * 0.46, S * 0.44, 0, 0, Math.PI * 2); g.fill();
+  // 盤子
+  const pg = g.createRadialGradient(cx - S * 0.1, cy - S * 0.12, S * 0.05, cx, cy, S * 0.47);
+  pg.addColorStop(0, '#ffffff'); pg.addColorStop(0.8, '#f4eef8'); pg.addColorStop(1, '#d9d0ea');
+  g.fillStyle = pg; g.beginPath(); g.arc(cx, cy, S * 0.46, 0, Math.PI * 2); g.fill();
+  g.lineWidth = S * 0.018; g.strokeStyle = '#b8a8d6'; g.stroke();
+  g.beginPath(); g.arc(cx, cy, S * 0.42, 0, Math.PI * 2); g.lineWidth = S * 0.008; g.strokeStyle = 'rgba(160,140,200,0.6)'; g.stroke();
+  // 蛋糕屑（吃掉的地方）
+  g.fillStyle = '#f7d9a8';
+  for (let i = 0; i < n; i++) {
+    if (i < left) continue;
+    const a = -Math.PI / 2 + (i + 0.5) * (Math.PI * 2 / n);
+    for (const [d, s2] of [[0.5, 0.022], [0.72, 0.016], [0.6, 0.012]]) {
+      g.beginPath(); g.arc(cx + Math.cos(a + d * 0.3) * R * d, cy + Math.sin(a + d * 0.3) * R * d, S * s2, 0, Math.PI * 2); g.fill();
+    }
+  }
+  // 還在的每一片：粉紅奶油、外圈一圈白奶油花邊、一顆草莓
+  const step = Math.PI * 2 / n;
+  for (let i = 0; i < left; i++) {
+    const a0 = -Math.PI / 2 + i * step, a1 = a0 + step, am = (a0 + a1) / 2;
+    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a0, a1); g.closePath();
+    const fg = g.createRadialGradient(cx - S * 0.08, cy - S * 0.1, S * 0.03, cx, cy, R);
+    fg.addColorStop(0, '#ffd6e6'); fg.addColorStop(0.65, '#ff9cc2'); fg.addColorStop(1, '#f06a9c');
+    g.fillStyle = fg; g.fill();
+    g.lineWidth = S * 0.012; g.strokeStyle = '#ffffff'; g.stroke();
+    // 外圈奶油花
+    g.beginPath(); g.arc(cx + Math.cos(am) * R * 0.9, cy + Math.sin(am) * R * 0.9, S * 0.04, 0, Math.PI * 2);
+    g.fillStyle = '#fff7fb'; g.fill();
+    // 草莓
+    const sx = cx + Math.cos(am) * R * 0.6, sy = cy + Math.sin(am) * R * 0.6;
+    g.beginPath(); g.moveTo(sx, sy + S * 0.04); g.quadraticCurveTo(sx - S * 0.045, sy, sx - S * 0.025, sy - S * 0.025);
+    g.quadraticCurveTo(sx, sy - S * 0.04, sx + S * 0.025, sy - S * 0.025); g.quadraticCurveTo(sx + S * 0.045, sy, sx, sy + S * 0.04);
+    g.fillStyle = '#ff3b5c'; g.fill();
+    g.fillStyle = '#5fc46e'; g.beginPath(); g.ellipse(sx, sy - S * 0.03, S * 0.02, S * 0.01, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#ffe6a0';
+    for (const [dx, dy] of [[-0.012, -0.004], [0.012, 0.0], [0, 0.016]]) { g.beginPath(); g.arc(sx + S * dx, sy + S * dy, S * 0.004, 0, Math.PI * 2); g.fill(); }
+  }
+  // 中間：一根小蠟燭（快炸開的時候火比較大）
+  g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, cy, S * 0.07, 0, Math.PI * 2); g.fill();
+  g.lineWidth = S * 0.012; g.strokeStyle = '#f7b8cf'; g.stroke();
+  g.fillStyle = '#8fd3ff'; rr(g, cx - S * 0.018, cy - S * 0.1, S * 0.036, S * 0.1, S * 0.01); g.fill();
+  const big = left <= 2, fh = big ? 0.085 : 0.06;
+  g.beginPath(); g.moveTo(cx, cy - S * (0.1 + fh)); g.quadraticCurveTo(cx + S * 0.03, cy - S * 0.115, cx, cy - S * 0.1);
+  g.quadraticCurveTo(cx - S * 0.03, cy - S * 0.115, cx, cy - S * (0.1 + fh));
+  const flg = g.createLinearGradient(0, cy - S * (0.1 + fh), 0, cy - S * 0.1);
+  flg.addColorStop(0, '#ffe45a'); flg.addColorStop(1, '#ff7a1f'); g.fillStyle = flg; g.fill();
+  if (big) { g.fillStyle = 'rgba(255,220,90,0.35)'; g.beginPath(); g.arc(cx, cy - S * 0.15, S * 0.07, 0, Math.PI * 2); g.fill(); }
+}
+// ---------------- 果醬（盤面上的一格）：一抹亮亮的草莓果醬，邊緣不規則，上面有反光和幾顆籽 ----------------
+// seed 讓每一格的形狀不太一樣（同一格永遠一樣）
+export function paintJamTile(g, S, seed = 0) {
+  const rnd = i => { const x = Math.sin((seed + 1) * 12.9898 + i * 78.233) * 43758.5453; return x - Math.floor(x); };
+  const cx = S * 0.5, cy = S * 0.5, N = 12;
+  g.beginPath();
+  for (let i = 0; i <= N; i++) {
+    const a = (i % N) / N * Math.PI * 2, rr2 = S * (0.47 + (rnd(i % N) - 0.5) * 0.05);
+    const x = cx + Math.cos(a) * rr2 * 1.02, y = cy + Math.sin(a) * rr2 * 1.02;
+    if (!i) g.moveTo(x, y); else g.lineTo(x, y);
+  }
+  g.closePath();
+  const gr = g.createRadialGradient(cx - S * 0.15, cy - S * 0.18, S * 0.05, cx, cy, S * 0.62);
+  gr.addColorStop(0, 'rgba(255,120,150,0.92)'); gr.addColorStop(0.55, 'rgba(232,40,86,0.88)'); gr.addColorStop(1, 'rgba(176,18,60,0.9)');
+  g.fillStyle = gr; g.fill();
+  g.lineWidth = S * 0.03; g.strokeStyle = 'rgba(150,10,50,0.55)'; g.stroke();
+  // 反光
+  g.fillStyle = 'rgba(255,255,255,0.55)';
+  g.beginPath(); g.ellipse(cx - S * 0.17, cy - S * 0.2, S * 0.12, S * 0.05, -0.6, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(cx + S * 0.22, cy + S * 0.18, S * 0.03, 0, Math.PI * 2); g.fill();
+  // 草莓籽
+  g.fillStyle = 'rgba(255,224,140,0.9)';
+  for (let i = 0; i < 5; i++) {
+    const a = rnd(i + 20) * Math.PI * 2, d = S * (0.12 + rnd(i + 40) * 0.24);
+    g.beginPath(); g.ellipse(cx + Math.cos(a) * d, cy + Math.sin(a) * d, S * 0.014, S * 0.009, a, 0, Math.PI * 2); g.fill();
+  }
+}
+// ---------------- 果醬罐（目標圖示、教學小卡）：玻璃罐裝草莓果醬，紅白格子布蓋子 ----------------
+export function paintJamJar(g, S) {
+  g.fillStyle = 'rgba(70,20,40,0.28)'; rr(g, S * 0.22, S * 0.3, S * 0.6, S * 0.62, S * 0.14); g.fill();
+  // 罐身
+  rr(g, S * 0.18, S * 0.26, S * 0.6, S * 0.62, S * 0.14);
+  const jg = g.createLinearGradient(S * 0.18, 0, S * 0.78, 0);
+  jg.addColorStop(0, '#c4123f'); jg.addColorStop(0.45, '#ff3d6e'); jg.addColorStop(1, '#a50e38');
+  g.fillStyle = jg; g.fill();
+  g.lineWidth = S * 0.035; g.strokeStyle = '#7a0b2c'; g.stroke();
+  // 玻璃反光
+  g.fillStyle = 'rgba(255,255,255,0.5)'; rr(g, S * 0.25, S * 0.36, S * 0.07, S * 0.4, S * 0.035); g.fill();
+  // 標籤：白色小愛心
+  g.fillStyle = '#fff6f9'; rr(g, S * 0.33, S * 0.5, S * 0.3, S * 0.2, S * 0.05); g.fill();
+  const hx = S * 0.48, hy = S * 0.585;
+  g.beginPath(); g.moveTo(hx, hy + S * 0.05); g.bezierCurveTo(hx - S * 0.08, hy, hx - S * 0.03, hy - S * 0.06, hx, hy - S * 0.015);
+  g.bezierCurveTo(hx + S * 0.03, hy - S * 0.06, hx + S * 0.08, hy, hx, hy + S * 0.05); g.fillStyle = '#ff3d6e'; g.fill();
+  // 格子布蓋子
+  g.save();
+  rr(g, S * 0.12, S * 0.12, S * 0.72, S * 0.18, S * 0.06); g.clip();
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
+  g.fillStyle = 'rgba(255,60,100,0.75)';
+  for (let x = 0; x < 8; x += 2) g.fillRect(S * (0.12 + x * 0.09), 0, S * 0.09, S);
+  g.fillStyle = 'rgba(255,60,100,0.45)';
+  for (let y = 0; y < 3; y += 2) g.fillRect(0, S * (0.12 + y * 0.06), S, S * 0.06);
+  g.restore();
+  rr(g, S * 0.12, S * 0.12, S * 0.72, S * 0.18, S * 0.06); g.lineWidth = S * 0.03; g.strokeStyle = '#7a0b2c'; g.stroke();
+}
+
 // 新機關的碎屑顏色
 Object.assign(CRUMBS, {
+  cake: () => ['#ff9cc2', '#ffffff', '#ff3b5c'],
+  jam: () => ['#ff3d6e', '#c4123f', '#ffd0dc'],
   gate: () => ['#ffd24a', '#ff4f6e', '#ffffff'],
   balloon: () => ['#ff7fae', '#7fd6ff', '#fff1c9'],
   jar: () => ['#ffbe3c', '#ff8fb4', '#fff3c0'],

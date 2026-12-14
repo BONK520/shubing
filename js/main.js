@@ -1,14 +1,14 @@
 // 薯餅蛋蛋島 — 主程式：畫面流程、HUD、輸入、存檔、音效對應（SPEC §7）
-import { PIECES, TRIO, spritePath, spinPath } from './pieces.js?v=20261204e';
-import { SLOGANS } from './slogans.js?v=20261204e';
-import { createCloset, CATEGORIES, ITEMS, CHESTS, iconSvg, svgUrl, totalStars, setLevels, outfitSvg, outfitSkipped, ringData, ringDecoSvg, ACCESSORY_SVG, ACCESSORY_PLACE, TOY_FACE, accTune, AVATAR_BGS, avatarBg, cleanLook, nestGiftOf } from './cosmetics.js?v=20261204e';
-import { blockerCanvas } from './blockers.js?v=20261204e';
-import { mapArtHTML, mapSignsHTML, mapStations, stationAt, stationOfLevel, levelStops, levelSceneSVG } from './mapart.js?v=20261204e';
-import { getOpAlways, setOpAlways, star4 } from './opening.js?v=20261204e';
-import { DEMO, demoEngine, demoSegs } from './demos.js?v=20261204e';
-import { STORY } from './story.js?v=20261204e';
+import { PIECES, TRIO, spritePath, spinPath } from './pieces.js?v=20261213a';
+import { SLOGANS } from './slogans.js?v=20261213a';
+import { createCloset, CATEGORIES, ITEMS, CHESTS, iconSvg, svgUrl, totalStars, setLevels, outfitSvg, outfitSkipped, ringData, ringDecoSvg, ACCESSORY_SVG, ACCESSORY_PLACE, TOY_FACE, accTune, AVATAR_BGS, avatarBg, cleanLook, nestGiftOf } from './cosmetics.js?v=20261213a';
+import { blockerCanvas } from './blockers.js?v=20261213a';
+import { mapArtHTML, mapSignsHTML, mapStations, stationAt, stationOfLevel, levelStops, levelSceneSVG } from './mapart.js?v=20261213a';
+import { getOpAlways, setOpAlways, star4 } from './opening.js?v=20261213a';
+import { DEMO, demoEngine, demoSegs } from './demos.js?v=20261213a';
+import { STORY } from './story.js?v=20261213a';
 // 模組的版本參數：上面和 renderer.js 裡的 import 字串要跟這個一樣（同一個檔案用不同網址會被載成兩份）
-const MOD_V = '?v=20261204e';
+const MOD_V = '?v=20261213a';
 
 window.__plushBooted = true;
 
@@ -905,11 +905,12 @@ function dinoImg() {
 }
 // 目標的一個部分（levels.js goalParts）→ 圖示
 const PART_ICON = { dino: () => dinoImg(), frost: () => blockerImg('frost2'), choco: () => blockerImg('choco'), cage: () => blockerImg('cage'), shell: () => blockerImg('shell2'),
-  gate: () => blockerImg('gate'), balloon: () => blockerImg('balloon'), jar: () => blockerImg('jar'), egg: () => blockerImg('surprise'), lantern: () => blockerImg('lantern'), bake: () => blockerImg('oven') };
+  gate: () => blockerImg('gate'), balloon: () => blockerImg('balloon'), jar: () => blockerImg('jar'), egg: () => blockerImg('surprise'), lantern: () => blockerImg('lantern'), bake: () => blockerImg('oven'),
+  cake: () => blockerImg('cake'), jam: () => blockerImg('jam') };
 const PART_NAME = { dino: '龍龍', frost: '糖霜', choco: '巧克力', cage: '鐵籠子', shell: '硬殼',
-  gate: '票閘', balloon: '熱氣球', jar: '蜂蜜罐', egg: '驚喜蛋', lantern: '燈籠', bake: '烤點心' };
+  gate: '票閘', balloon: '熱氣球', jar: '蜂蜜罐', egg: '驚喜蛋', lantern: '燈籠', bake: '烤點心', cake: '蛋糕炸彈', jam: '果醬' };
 // 用好幾個「部分」來顯示的目標類型（goalParts）
-const PART_GOALS = ['dino', 'clear', 'order', 'chocoGot', 'bake', 'mix'];
+const PART_GOALS = ['dino', 'clear', 'order', 'chocoGot', 'bake', 'jam', 'mix'];
 // 訂單：做出哪一種特殊方塊 / 打出哪一種組合
 const ORDER_NAME = { stripe: '條紋方塊', wrap: '包裝糖', bomb: '彩色炸彈', fish: '飛天玩偶', combo: '特殊組合' };
 const SHORT_NAME = { stripe: '條紋', wrap: '包裝糖', bomb: '彩色炸彈', fish: '飛天玩偶' };
@@ -950,6 +951,9 @@ const INTRO = {
   egg: { name: '驚喜蛋', text: '在蛋旁邊配對三次，蛋就會孵出一個特殊方塊！', icon: () => blockerImg('surprise'), demo: 'egg' },
   lantern: { name: '燈籠串', text: '同一條線上的燈籠是一串，在其中一顆旁邊配對，整串一起點亮！', icon: () => blockerImg('lantern'), demo: 'lantern' },
   oven: { name: '烤箱', text: '在烤箱旁邊配對會加一把火，三把火就烤好一盤，還會往十字方向打出去！', icon: () => blockerImg('oven'), ribbon: '新目標！', demo: 'oven' },
+  // 第 241 關起（2026-12，照 Candy Crush 的 Jam / Cake Bomb）
+  jam: { name: '果醬', text: '配對裡只要有一格有果醬，整組都會抹上果醬！從果醬上發動的特效，打到哪裡就抹到哪裡。把整個盤面抹滿！', icon: () => blockerImg('jam'), ribbon: '新目標！', demo: 'jam' },
+  cake: { name: '蛋糕炸彈', text: '在蛋糕旁邊配對或用特效打它，一次少一片；八片吃光，蛋糕會炸掉整個盤面！', icon: () => blockerImg('cake'), demo: 'cake' },
 };
 // 訂單目標對到哪張小卡：組合（combo、'a+b'）→ combo，彩色炸彈 → bomb，條紋、包裝糖、飛天玩偶 → order
 const introOfOrder = what => (what === 'combo' || String(what).includes('+') ? 'combo' : what === 'bomb' ? 'bomb' : 'order');
@@ -974,6 +978,8 @@ function levelMechs(lvl) {
   if (obs.includes('U')) out.add('egg');
   if (/[m-p]/.test(obs)) out.add('lantern');
   if (obs.includes('K') || goalPartsOf(lvl).some(p => p.kind === 'bake')) out.add('oven');
+  if (lvl.jam && lvl.jam.some(row => row.includes('*'))) out.add('jam');
+  if (obs.includes('Z')) out.add('cake');
   for (const p of goalPartsOf(lvl)) if (p.kind === 'order') out.add(introOfOrder(p.what));
   return Object.keys(INTRO).filter(k => out.has(k));
 }
@@ -1943,6 +1949,7 @@ function buildMap(popIndex = -1) {
     const unlocked = isUnlocked(i);
     const stars = Number(save.stars[lvl.id]) || 0;
     const b = el('button', 'node');
+    if (lvl.hard) b.classList.add('hard');          // 困難關卡：紫色按鈕（照 Candy Crush 的 Hard Level）
     b.style.left = p.x + '%';
     b.style.top = p.y + 'px';
     if (!unlocked) {
@@ -1955,7 +1962,7 @@ function buildMap(popIndex = -1) {
     } else {
       b.classList.add(i === cur && stars === 0 ? 'current' : 'done');
       if (i === cur && stars === 0 && i === popIndex) b.classList.add('unlock-pop');
-      b.setAttribute('aria-label', `第 ${i + 1} 關，${stars} 顆星`);
+      b.setAttribute('aria-label', `第 ${i + 1} 關${lvl.hard ? '（困難關卡）' : ''}，${stars} 顆星`);
       b.appendChild(el('span', 'num', String(i + 1)));
       const st = el('span', 'nstars');
       for (let k = 0; k < 3; k++) st.appendChild(starSvg(k < stars ? 'on' : ''));
@@ -2285,6 +2292,8 @@ function goalText(lvl) {
       else if (part.kind === 'egg') out.push('孵出全部驚喜蛋');
       else if (part.kind === 'lantern') out.push('點亮全部燈籠');
       else if (part.kind === 'bake') out.push(`烤 ${part.need} 次點心`);
+      else if (part.kind === 'cake') out.push('炸開全部蛋糕炸彈');
+      else if (part.kind === 'jam') out.push('把果醬抹滿整個盤面');
       else if (part.kind === 'order') {
         const sp = ['stripe', 'wrap', 'bomb', 'fish'].includes(part.what);
         out.push(sp ? `做出 ${part.need} 個${orderName(part.what)}` : `打出 ${part.need} 次${orderName(part.what)}`);
@@ -2369,6 +2378,9 @@ function openStartCard(i) {
   const lvl = LEVELS[i];
   cardLevel = i;
   $('#ms-title').textContent = `第 ${i + 1} 關`;
+  // 困難關卡：緞帶變紫色、星星上面多一個「困難關卡」小牌子
+  $('#m-start .start-card').classList.toggle('hard', !!lvl.hard);
+  $('#ms-hard').hidden = !lvl.hard;
   const stars = Number(save.stars[lvl.id]) || 0;
   const st = $('#ms-stars');
   st.innerHTML = '';
@@ -2450,25 +2462,34 @@ let dispScore = 0, shownScore = 0;
 let liveCleared = {};
 let jellyLive = 0, jellyCountsLayers = true;
 // 機關目標的即時數字：救出的龍龍、還剩的糖霜層數 / 巧克力 / 鐵籠子（跟著每一步的事件更新）
-let mechLive = { dino: 0, frost: 0, choco: 0, cage: 0, shell: 0, gate: 0, balloon: 0, jar: 0, egg: 0, lantern: 0 };
+let mechLive = { dino: 0, frost: 0, choco: 0, cage: 0, shell: 0, gate: 0, balloon: 0, jar: 0, egg: 0, lantern: 0, cake: 0, jam: 0 };
 // 第 131 關起的機關（票閘、熱氣球、蜂蜜罐、驚喜蛋、燈籠串）也算「還剩幾個」
 const mechOf = st => ({ dino: st.dinosOut | 0, frost: st.frostLeft | 0, choco: st.chocoLeft | 0, cage: st.locksLeft | 0, shell: st.shellLeft | 0,
-  gate: st.gateLeft | 0, balloon: st.balloonLeft | 0, jar: st.jarLeft | 0, egg: st.eggLeft | 0, lantern: st.lanternLeft | 0 });
-const MECH_KINDS = ['frost', 'choco', 'cage', 'shell', 'gate', 'balloon', 'jar', 'egg', 'lantern'];
+  gate: st.gateLeft | 0, balloon: st.balloonLeft | 0, jar: st.jarLeft | 0, egg: st.eggLeft | 0, lantern: st.lanternLeft | 0,
+  cake: st.cakeLeft | 0, jam: st.jamLeft | 0 });
+// 第 241 關起：蛋糕炸彈（還剩幾個）、果醬（還有幾格沒抹到）
+const MECH_KINDS = ['frost', 'choco', 'cage', 'shell', 'gate', 'balloon', 'jar', 'egg', 'lantern', 'cake', 'jam'];
 // 訂單 / 收集巧克力的即時數字（engine 每個事件帶的 ev.cnt）
 let liveCnt = { made: {}, combos: {}, comboCount: 0, chocoGot: 0, prog: {} };
 const cntOf = st => ({ made: { ...(st.made || {}) }, combos: { ...(st.combos || {}) }, comboCount: st.comboCount | 0, chocoGot: st.chocoGot | 0, prog: { ...(st.prog || {}) } });
-function countBlocks(board, lock) {
+function countBlocks(board, lock, jam) {
   const o = { frost: 0, choco: 0, shell: 0, gate: 0, balloon: 0, jar: 0, egg: 0 };
-  const strings = new Set();
+  const strings = new Set(), cakes = new Set();
   let cage = 0;
   for (const row of board || []) for (const p of row || []) if (p && p.block) {
     if (p.block === 'frost') o.frost += p.hp | 0; else if (p.block === 'shell') o.shell += p.hp | 0; else if (p.block === 'choco') o.choco++;
     else if (p.block === 'gate') o.gate++; else if (p.block === 'balloon') o.balloon++; else if (p.block === 'jar') o.jar++;
     else if (p.block === 'surprise') o.egg++; else if (p.block === 'lantern') strings.add(p.hp);
+    else if (p.block === 'cake') cakes.add(p.ck);
   }
   for (const row of lock || []) for (const v of row || []) if (v) cage++;
-  return { ...o, cage, lantern: strings.size };
+  const out = { ...o, cage, lantern: strings.size, cake: cakes.size };
+  if (Array.isArray(jam) && engine) {
+    let n = 0;
+    jam.forEach((row, r) => row.forEach((v, c) => { if (!v && engine.isCell(r, c)) n++; }));
+    out.jam = n;
+  }
+  return out;
 }
 let selected = null;
 let moving = false;
@@ -3139,7 +3160,9 @@ const CUE_SOUND = { voice: 'voice', swap: 'swap', invalid: 'invalid', pop: 'pop'
   tick: 'tick', tickhot: 'tickhot', alarm: 'alarm', alarmoff: 'alarmoff', shell: 'shell', gift: 'gift', belt: 'belt',
   // 工作單9 新機關：先借用現有的音效
   gate: 'cage', ticket: 'chime', jar: 'wrap', jarfill: 'pop', egg: 'hatch', eggcrack: 'shell', lantern: 'chime',
-  oven: 'stripe', ovenfire: 'tick', balloon: 'special' };
+  oven: 'stripe', ovenfire: 'tick', balloon: 'special',
+  // 第241關起：蛋糕炸彈少一片「啵」、炸開用整個盤面的音效
+  cake: 'board', cakehit: 'pop' };
 function onCue(name, data, token) {
   if (token !== session) return;
   const snd = CUE_SOUND[name];
@@ -3289,7 +3312,7 @@ function onEvent(ev, token) {
         if (k >= 0) liveCleared[k] = (liveCleared[k] || 0) + 1;
       }
       if (ev.jelly) jellyLive = sumJelly(ev.jelly, jellyCountsLayers);
-      if (ev.board) Object.assign(mechLive, countBlocks(ev.board, ev.lock));
+      if (ev.board) Object.assign(mechLive, countBlocks(ev.board, ev.lock, ev.jam));
       if (ev.cnt) liveCnt = cntOf(ev.cnt);
       queueFlights(before, jellyBefore);
       dispScore += ev.gained || 0;
@@ -3300,7 +3323,7 @@ function onEvent(ev, token) {
     }
     case 'exit': {
       if (ev.balloon) {     // 熱氣球飄出最上面：直接扣
-        if (ev.board) Object.assign(mechLive, countBlocks(ev.board, ev.lock));
+        if (ev.board) Object.assign(mechLive, countBlocks(ev.board, ev.lock, ev.jam));
         else mechLive.balloon = Math.max(0, mechLive.balloon - (ev.cells || []).length);
         if (ev.cnt) liveCnt = cntOf(ev.cnt);
         renderGoal();
@@ -3313,7 +3336,7 @@ function onEvent(ev, token) {
       break;
     }
     case 'spread':
-      if (ev.board) Object.assign(mechLive, countBlocks(ev.board, ev.lock));
+      if (ev.board) Object.assign(mechLive, countBlocks(ev.board, ev.lock, ev.jam));
       renderGoal();
       break;
     case 'shuffle': break;   // 「沒有可以消的了！」橫幅由 renderer 的洗牌動畫顯示
